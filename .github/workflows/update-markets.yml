@@ -1,0 +1,52 @@
+# 定时从 Delphi Competition 拉取真实市场数据并提交为仓库根目录的 markets.json。
+# 原因：competition.delphi.fyi 未返回跨域（CORS）响应头，GitHub Pages 上的
+# dashboard.html 无法直接 fetch 该接口；dashboard 会先尝试直连接口，
+# 失败时回退到同源的 markets.json 快照（由本工作流每 30 分钟更新）。
+name: Update Delphi markets data
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-markets
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch markets.json from Delphi Competition
+        run: |
+          curl -fsSL --retry 3 --retry-delay 5 \
+            "https://competition.delphi.fyi/markets.json" \
+            -o markets.json.tmp
+          python3 - <<'PY'
+          import json
+          with open("markets.json.tmp", encoding="utf-8") as f:
+              data = json.load(f)
+          markets = data if isinstance(data, list) else data.get("markets", [])
+          assert isinstance(markets, list) and markets, "markets data is empty"
+          assert all(isinstance(m, dict) and m.get("question") for m in markets), "invalid market entry"
+          print(f"Fetched {len(markets)} markets")
+          PY
+          mv markets.json.tmp markets.json
+
+      - name: Commit updated markets.json
+        run: |
+          if git diff --quiet -- markets.json && git ls-files --error-unmatch markets.json >/dev/null 2>&1; then
+            echo "markets.json unchanged, nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add markets.json
+          git commit -m "data: update Delphi markets snapshot"
+          git push
