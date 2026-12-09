@@ -91,25 +91,32 @@ else if (location.hash === "#favorites") { activeFilter = "favorites"; showView(
 else showView("overview");
 
 // Prediction chat: keyword retrieval over live markets + weighted analysis.
-function chatAnalyze() {
+function chatAnalyze(preset) {
   const input = $("#chat-input"), log = $("#chat-log");
-  const q = (input.value || "").trim(); if (!q) return;
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = markets.map((m) => {
-    const text = ((m.question || "") + " " + (m.category || "")).toLowerCase();
-    const score = terms.reduce((s, t) => s + (text.includes(t) ? 1 : 0), 0);
-    return { m, score };
-  }).filter((x) => x.score > 0 && yesProb(x.m) !== null).sort((a, b) => b.score - a.score || poolTotal(b.m) - poolTotal(a.m)).slice(0, 5);
-  let html = '<p><strong>你：</strong>' + esc(q) + '</p>';
-  if (!hits.length) html += '<p><strong>分析：</strong>数据源中未检索到相关市场，换个关键词试试。</p>';
-  else {
-    const w = hits.reduce((s, x) => s + poolTotal(x.m) + 1, 0);
-    const avg = hits.reduce((s, x) => s + yesProb(x.m) * (poolTotal(x.m) + 1), 0) / w;
-    const conf = Math.abs(avg - 0.5) * 2;
-    html += '<p><strong>预测：</strong>' + (avg >= 0.5 ? "YES" : "NO") + ' 倾向，综合 YES 概率 ' + pctText(avg) + '，置信度 ' + (conf * 100).toFixed(0) + '%（检索到 ' + hits.length + ' 个相关市场，按奖池加权）。</p>' +
-      hits.map((x) => '<p>· ' + esc(x.m.question || "") + ' — YES ' + pctText(yesProb(x.m)) + '，' + (x.m.evidenceOpen ? "证据开放" : "证据关闭") + '</p>').join("");
-  }
-  log.innerHTML += html; log.scrollTop = log.scrollHeight; input.value = "";
+  const q = (preset || input.value || "").trim(); if (!q) return;
+  log.innerHTML += '<div class="msg user">' + esc(q) + '</div><div class="msg bot typing">检索数据源中…</div>';
+  log.scrollTop = log.scrollHeight; input.value = "";
+  setTimeout(() => {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = markets.map((m) => {
+      const text = ((m.question || "") + " " + (m.category || "")).toLowerCase();
+      return { m, score: terms.reduce((s, t) => s + (text.includes(t) ? 1 : 0), 0) };
+    }).filter((x) => x.score > 0 && yesProb(x.m) !== null).sort((a, b) => b.score - a.score || poolTotal(b.m) - poolTotal(a.m)).slice(0, 5);
+    let html;
+    if (!hits.length) html = '数据源中未检索到相关市场，换个关键词试试。';
+    else {
+      const w = hits.reduce((s, x) => s + poolTotal(x.m) + 1, 0);
+      const avg = hits.reduce((s, x) => s + yesProb(x.m) * (poolTotal(x.m) + 1), 0) / w;
+      const conf = Math.abs(avg - 0.5) * 2;
+      const ev = hits.filter((x) => x.m.evidenceOpen).length;
+      html = '<strong>预测 ' + (avg >= 0.5 ? "YES" : "NO") + '</strong> · 综合概率 ' + pctText(avg) + ' · 置信度 ' + (conf * 100).toFixed(0) + '%<br>检索 ' + hits.length + ' 个市场（奖池加权），其中证据开放 ' + ev + ' 个。' +
+        hits.map((x) => '<div class="chat-hit">' + esc(x.m.question || "") + '<span>YES ' + pctText(yesProb(x.m)) + ' · ' + (x.m.evidenceOpen ? "证据开放" : "证据关闭") + '</span></div>').join("");
+    }
+    const typing = log.querySelector(".typing"); if (typing) typing.outerHTML = '<div class="msg bot">' + html + '</div>';
+    log.scrollTop = log.scrollHeight;
+  }, 450);
 }
-$("#chat-send")?.addEventListener("click", chatAnalyze);
+$("#chat-send")?.addEventListener("click", () => chatAnalyze());
 $("#chat-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") chatAnalyze(); });
+document.querySelectorAll("[data-chat-q]").forEach((b) => b.addEventListener("click", () => chatAnalyze(b.dataset.chatQ)));
+$("#chat-clear")?.addEventListener("click", () => { $("#chat-log").innerHTML = '<div class="msg bot">已清空，输入新问题开始分析。</div>'; });

@@ -31,3 +31,12 @@
 .sidebar .chat-log{max-height:340px;font-size:13px}
 .sidebar .chat-row input{min-width:0;padding:8px}
 .sidebar .chat-row button{padding:8px 10px}
+
+.chat-head{display:flex;justify-content:space-between;align-items:center}
+.chat-head button{background:transparent;border:0;color:inherit;opacity:.7;cursor:pointer}
+.msg{padding:8px 10px;border-radius:12px;margin:6px 0;background:rgba(255,255,255,.06)}
+.msg.user{background:rgba(56,225,198,.18);text-align:right}
+.chat-hit{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+.chat-hit span{display:block;opacity:.75;font-size:12px}
+.chat-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chat-chips button{border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;cursor:pointer}
