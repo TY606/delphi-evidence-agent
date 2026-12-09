@@ -8,7 +8,7 @@ async function fetchMarkets(url) {
     const data = await res.json();
     const list = Array.isArray(data) ? data : (data.markets || data.data || []);
     if (!Array.isArray(list) || !list.length) throw new Error("empty markets data");
-    return list;
+    return { list, generatedAt: data?.generatedAt || null };
   } finally { clearTimeout(timer); }
 }
 
@@ -18,9 +18,12 @@ async function loadMarkets() {
   const btn = $("#refresh-btn");
   btn.disabled = true; btn.textContent = t().refreshing;
   try {
-    try { markets = await fetchMarkets(DATA_URL); lastSource = "direct"; }
-    catch (e) { markets = await fetchMarkets(FALLBACK_URL); lastSource = "snapshot"; }
-    loadState = "ok"; lastUpdated = new Date();
+    let result;
+    try { result = await fetchMarkets(DATA_URL); lastSource = "direct"; }
+    catch (e) { result = await fetchMarkets(FALLBACK_URL); lastSource = "snapshot"; }
+    markets = result.list;
+    loadState = "ok";
+    lastUpdated = result.generatedAt ? new Date(result.generatedAt) : new Date();
     recordHistory();
     renderAll();
     if (modalKey) renderModal(false);

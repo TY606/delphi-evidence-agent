@@ -236,12 +236,12 @@ export DELPHI_AGENT_BASE_URL="https://api.example.com"
 零依赖静态页面（原生 HTML / CSS / JavaScript），接入 Delphi 真实市场数据：
 主界面为图表数据面板（指标卡、环形图、横条图、折线图、热力图），
 统计分析、市场列表、收藏与各市场分类从左侧边栏进入各自界面，
-点击市场查看详情数据表与证据提交入口。支持中英文切换、搜索、筛选、排序与 60 秒自动刷新。
+点击市场查看详情数据表与证据提交入口。支持中英文切换、搜索、筛选、排序与 15 秒自动刷新。
 
 本地运行：`python -m http.server 8000` 后打开 http://localhost:8000/dashboard.html
 
 数据说明：优先直连 `https://competition.delphi.fyi/markets.json`，接口无 CORS 头时
-自动回退同源快照 `data/markets.json`（GitHub Actions 每 30 分钟同步）。
+自动回退同源快照 `data/markets.json`（GitHub Actions 每 5 分钟同步）。
 
 ## 仓库结构
 

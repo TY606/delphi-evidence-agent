@@ -30,7 +30,7 @@ delphi-evidence-agent/
 │       │   └── analytics.js        # 统计分析：环形/横条/折线/热力图、分类表、奖池
 │       └── app.js                  # 入口：事件绑定、图表/侧边栏点击、视图路由、初始化
 ├── data/
-│   └── markets.json                # Actions 每 30 分钟同步的真实市场快照（勿手改）
+│   └── markets.json                # Actions 每 5 分钟同步的真实市场快照（勿手改）
 ├── main.py                         # 命令行入口（薄封装，勿堆逻辑）
 ├── src/delphi_agent/               # Python 包
 │   ├── client.py                   # Delphi Evidence API 客户端与 EvidenceItem
@@ -43,7 +43,7 @@ delphi-evidence-agent/
 │   └── test_client_cli.py          # 客户端与命令行接线
 ├── docs/architecture.md            # 本文档
 └── .github/workflows/
-    └── update-markets.yml          # 每 30 分钟同步 data/markets.json
+    └── update-markets.yml          # 每 5 分钟同步 data/markets.json
 ```
 
 ## 想改什么，去哪找
@@ -65,8 +65,8 @@ delphi-evidence-agent/
 
 1. `assets/js/core/data.js` 优先 fetch `https://competition.delphi.fyi/markets.json` 读取真实市场。
 2. 该接口未返回 CORS 响应头时浏览器拦截直连，自动回退同源快照 `data/markets.json`。
-3. `.github/workflows/update-markets.yml` 每 30 分钟拉取并提交快照，GitHub Pages 随之更新。
-4. 页面每 60 秒自动刷新；收藏、概率历史、证据记录保存在浏览器 localStorage。
+3. `.github/workflows/update-markets.yml` 每 5 分钟拉取并提交快照，GitHub Pages 随之更新。
+4. 页面每 15 秒自动刷新；收藏、概率历史、证据记录保存在浏览器 localStorage。
 
 ## 本地运行
 
