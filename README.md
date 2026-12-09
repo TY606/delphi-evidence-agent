@@ -265,3 +265,28 @@ open dashboard.html        # macOS
 3. 状态值请使用页面已定义的徽章样式：市场为 `open` / `closing` / `resolving`，证据为 `accepted` / `pending` / `review`。
 
 注意：不要把真实 API 密钥写进 `dashboard.html` 并提交到公开仓库；如需在浏览器端请求接口，请通过后端代理转发并在服务端保管密钥。
+
+## 仓库结构
+
+```text
+delphi-evidence-agent/
+├── dashboard.html          # 仪表盘页面结构（引用 css/js，在线地址见 Dashboard 章节）
+├── css/dashboard.css       # 仪表盘样式
+├── js/dashboard.js         # 仪表盘逻辑：真实数据、分类分组、收藏、详情弹窗、概率曲线、证据表单
+├── main.py                 # Delphi Evidence API 命令行客户端
+├── src/evidence.py         # 证据包校验与组包（Python 侧）
+├── tests/                  # 结构与证据模块测试
+├── docs/architecture.md    # 架构与数据流说明
+├── markets.json            # GitHub Actions 每 30 分钟同步的真实市场快照
+└── .github/workflows/update-markets.yml
+```
+
+本地运行仪表盘与测试：
+
+```bash
+python -m http.server 8000
+# 打开 http://localhost:8000/dashboard.html
+python -m unittest discover -s tests
+```
+
+注：Dashboard 章节中提到的单文件说明已更新为上述拆分结构；在线功能与地址不变：https://ty606.github.io/delphi-evidence-agent/dashboard.html
