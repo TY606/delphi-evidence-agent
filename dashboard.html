@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Delphi Evidence Mining Agent</title>
+<meta name="description" content="Delphi 预测市场证据挖掘 Agent 深色仪表盘：市场卡片、证据状态与工作流程。" />
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg-soft: #111831;
+    --card: #151d3a;
+    --card-2: #1a2450;
+    --border: #2a3770;
+    --text: #eef2ff;
+    --muted: #9aa7d0;
+    --accent: #6d7cff;
+    --accent-2: #38e1c6;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #fb7185;
+    --blue: #60a5fa;
+    --radius: 16px;
+    --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(109, 124, 255, 0.35), transparent 60%),
+      radial-gradient(700px 420px at -10% 20%, rgba(56, 225, 198, 0.18), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+
+  header.hero {
+    display: flex; flex-wrap: wrap; gap: 20px;
+    align-items: flex-end; justify-content: space-between;
+    padding: 28px; border: 1px solid var(--border); border-radius: 22px;
+    background: linear-gradient(135deg, rgba(109,124,255,.22), rgba(56,225,198,.10)), var(--bg-soft);
+    box-shadow: var(--shadow);
+  }
+  .eyebrow { color: var(--accent-2); letter-spacing: .18em; font-size: 12px; font-weight: 700; }
+  h1 { margin: 8px 0 10px; font-size: clamp(28px, 4.5vw, 44px); line-height: 1.12; }
+  .subtitle { margin: 0; color: var(--muted); max-width: 680px; line-height: 1.7; }
+  .hero-meta { text-align: right; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  .live-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--green); margin-right: 7px;
+    box-shadow: 0 0 0 5px rgba(52, 211, 153, .16);
+  }
+
+  .stats {
+    display: grid; gap: 16px; margin: 22px 0;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  .stat, .card, .panel {
+    background: linear-gradient(180deg, var(--card-2), var(--card));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .stat { padding: 20px; }
+  .stat .label { color: var(--muted); font-size: 13px; }
+  .stat .value { font-size: 34px; font-weight: 800; margin: 8px 0 4px; }
+  .stat .hint { color: var(--muted); font-size: 12px; }
+
+  section { margin-top: 34px; }
+  .section-head {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+  h2 { margin: 0; font-size: 23px; }
+  .section-head p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .toolbar input[type="search"] {
+    background: var(--bg-soft); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 9px 15px; min-width: 210px; outline: none;
+  }
+  .toolbar input[type="search"]:focus { border-color: var(--accent); }
+  .chip-btn {
+    background: var(--bg-soft); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 8px 15px; cursor: pointer; font-size: 13px;
+  }
+  .chip-btn:hover { color: var(--text); border-color: var(--accent); }
+  .chip-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+  .card { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .market-id { color: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
+  .card h3 { margin: 4px 0 0; font-size: 17px; line-height: 1.5; }
+  .badge {
+    flex: none; font-size: 12px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid;
+  }
+  .badge.open { color: var(--green); border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.12); }
+  .badge.closing { color: var(--amber); border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.12); }
+  .badge.resolving { color: var(--blue); border-color: rgba(96,165,250,.5); background: rgba(96,165,250,.12); }
+  .badge.accepted { color: var(--green); border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.12); }
+  .badge.pending { color: var(--amber); border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.12); }
+  .badge.review { color: var(--red); border-color: rgba(251,113,133,.5); background: rgba(251,113,133,.12); }
+  .meta { color: var(--muted); font-size: 13px; line-height: 1.8; }
+  .outcomes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .outcome {
+    background: rgba(109,124,255,.14); border: 1px solid rgba(109,124,255,.4);
+    border-radius: 10px; padding: 6px 11px; font-size: 13px;
+  }
+  .outcome strong { color: var(--accent-2); }
+  .progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .progress > span {
+    display: block; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); padding: 28px; text-align: center; }
+
+  .panel { padding: 8px 20px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 14px; }
+  th, td { text-align: left; padding: 14px 10px; border-bottom: 1px solid rgba(42,55,112,.65); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .06em; }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .conf { font-weight: 700; color: var(--accent-2); }
+
+  .workflow {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .step {
+    position: relative; padding: 20px 16px; border-radius: var(--radius);
+    background: var(--bg-soft); border: 1px solid var(--border);
+  }
+  .step .num {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #08101f; font-weight: 800; margin-bottom: 12px;
+  }
+  .step h3 { margin: 0 0 7px; font-size: 15px; }
+  .step p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+  .note {
+    margin-top: 22px; padding: 18px 20px; border-radius: var(--radius);
+    border: 1px dashed var(--border); color: var(--muted);
+    background: rgba(17, 24, 49, .65); line-height: 1.8; font-size: 13.5px;
+  }
+  code {
+    background: rgba(109,124,255,.16); border: 1px solid rgba(109,124,255,.35);
+    padding: 1px 6px; border-radius: 6px; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+  }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; text-align: center; line-height: 1.9; }
+  @media (max-width: 640px) {
+    .hero-meta { text-align: left; }
+    .toolbar input[type="search"] { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">DELPHI · PREDICTION MARKET · EVIDENCE MINING</div>
+      <h1>Delphi Evidence Mining Agent</h1>
+      <p class="subtitle">
+        面向 Delphi 预测市场的 AI 证据挖掘仪表盘：集中查看待结算市场、
+        证据挖掘与提交状态，以及从问题解析到证据提交的完整工作流程。
+      </p>
+    </div>
+    <div class="hero-meta">
+      <div><span class="live-dot"></span>Agent 状态：运行中（示例数据）</div>
+      <div>最后更新：<span id="updated-at">—</span></div>
+      <div>仓库：<a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a></div>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <section aria-labelledby="markets-title">
+    <div class="section-head">
+      <div>
+        <h2 id="markets-title">市场卡片</h2>
+        <p>待挖掘证据的预测市场，可按状态筛选或按问题关键词搜索。</p>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="market-search" placeholder="搜索市场问题 / ID" aria-label="搜索市场" />
+        <button class="chip-btn active" data-filter="all">全部</button>
+        <button class="chip-btn" data-filter="open">进行中</button>
+        <button class="chip-btn" data-filter="closing">即将截止</button>
+        <button class="chip-btn" data-filter="resolving">结算中</button>
+      </div>
+    </div>
+    <div class="grid" id="market-grid"></div>
+  </section>
+
+  <section aria-labelledby="evidence-title">
+    <div class="section-head">
+      <div>
+        <h2 id="evidence-title">证据状态</h2>
+        <p>每条结构化证据的结论、来源、置信度与提交回执状态。</p>
+      </div>
+    </div>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr>
+            <th>市场</th><th>结论</th><th>证据摘要</th><th>来源</th>
+            <th>置信度</th><th>状态</th><th>回执 ID</th>
+          </tr>
+        </thead>
+        <tbody id="evidence-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="workflow-title">
+    <div class="section-head">
+      <div>
+        <h2 id="workflow-title">工作流程</h2>
+        <p>从接收市场问题到提交证据、保存回执的七个步骤。</p>
+      </div>
+    </div>
+    <div class="workflow" id="workflow"></div>
+    <div class="note">
+      <strong>数据说明：</strong>本页面为静态仪表盘，页面中的市场与证据为示例数据，
+      用于展示界面与字段结构。接入真实数据时，可用仓库中的 <code>main.py</code> 客户端读取
+      markets、提交证据并查询结果（通过环境变量 <code>DELPHI_API_BASE_URL</code> 与
+      <code>DELPHI_API_KEY</code> 配置 API 地址与密钥），再将接口返回的 JSON 渲染到本页对应区域。
+      证据结论仅供参考，不构成投资或交易建议。
+    </div>
+  </section>
+
+  <footer>
+    delphi-evidence-agent · ai-agent / prediction-market / evidence-mining / delphi / gensyn<br />
+    MIT License · <a href="https://github.com/TY606/delphi-evidence-agent">github.com/TY606/delphi-evidence-agent</a>
+  </footer>
+</div>
+
+<script>
+  // 示例数据：字段结构与 README / main.py 中约定的 API 保持一致。
+  const MARKETS = [
+    {
+      id: "delphi-market-123", status: "resolving", statusLabel: "结算中",
+      question: "该事件是否会在截止日期前发生？",
+      criteria: "以官方公告为准", deadline: "2026-12-31 23:59 UTC",
+      outcomes: [{ name: "Yes", pct: 72 }, { name: "No", pct: 28 }],
+      evidenceFound: 6, evidenceTarget: 8
+    },
+    {
+      id: "delphi-market-124", status: "closing", statusLabel: "即将截止",
+      question: "目标产品是否会在本季度内正式发布？",
+      criteria: "以官方发布页与更新日志为准", deadline: "2026-12-15 23:59 UTC",
+      outcomes: [{ name: "Yes", pct: 58 }, { name: "No", pct: 42 }],
+      evidenceFound: 4, evidenceTarget: 8
+    },
+    {
+      id: "delphi-market-125", status: "open", statusLabel: "进行中",
+      question: "该指标在年末是否会高于年初水平？",
+      criteria: "以权威数据平台的年末数据为准", deadline: "2027-01-31 23:59 UTC",
+      outcomes: [{ name: "Yes", pct: 64 }, { name: "No", pct: 36 }],
+      evidenceFound: 3, evidenceTarget: 10
+    },
+    {
+      id: "delphi-market-126", status: "open", statusLabel: "进行中",
+      question: "候选方案是否会通过下一轮公开投票？",
+      criteria: "以投票结果公示为准", deadline: "2027-02-15 23:59 UTC",
+      outcomes: [{ name: "Yes", pct: 47 }, { name: "No", pct: 53 }],
+      evidenceFound: 2, evidenceTarget: 8
+    }
+  ];
+
+  const EVIDENCE = [
+    {
+      marketId: "delphi-market-123", conclusion: "Yes",
+      summary: "官方已发布公告确认该事件发生，公告时间早于市场截止时间。",
+      sourceName: "官方公告", sourceUrl: "https://example.com/official-announcement",
+      confidence: 0.95, status: "accepted", statusLabel: "已接受", receiptId: "rcpt_01JXYZ"
+    },
+    {
+      marketId: "delphi-market-124", conclusion: "Yes",
+      summary: "官方更新日志出现正式版条目，等待多源交叉核验。",
+      sourceName: "官方更新日志", sourceUrl: "https://example.com/changelog",
+      confidence: 0.81, status: "pending", statusLabel: "核验中", receiptId: "rcpt_01JYAA"
+    },
+    {
+      marketId: "delphi-market-125", conclusion: "Yes",
+      summary: "数据平台最新一期指标高于年初水平，需确认统计口径一致。",
+      sourceName: "权威数据平台", sourceUrl: "https://example.com/data-report",
+      confidence: 0.74, status: "pending", statusLabel: "核验中", receiptId: "rcpt_01JYAB"
+    },
+    {
+      marketId: "delphi-market-126", conclusion: "No",
+      summary: "不同来源对投票进度说法冲突，转入人工复核。",
+      sourceName: "新闻报道", sourceUrl: "https://example.com/news-report",
+      confidence: 0.52, status: "review", statusLabel: "人工复核", receiptId: "rcpt_01JYAC"
+    }
+  ];
+
+  const WORKFLOW = [
+    { title: "接收任务", text: "输入市场 ID 与问题描述，或由调度器定期拉取待结算市场。" },
+    { title: "解析问题", text: "提取结算条件、结果选项、截止时间与关键实体，生成检索计划。" },
+    { title: "检索证据", text: "从新闻、官方公告、数据平台等公开来源收集候选证据。" },
+    { title: "评估相关性", text: "逐条判断证据与结算条件的相关程度，过滤无关与过期内容。" },
+    { title: "可信度核验", text: "多源交叉验证来源权威性与一致性，给出置信度分数。" },
+    { title: "结构化摘要", text: "汇总通过核验的证据，生成结论、依据与来源链接记录。" },
+    { title: "提交与回执", text: "调用提交接口发送证据，保存回执 ID，低置信度转人工复核。" }
+  ];
+
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  function renderStats() {
+    const accepted = EVIDENCE.filter((e) => e.status === "accepted").length;
+    const pending = EVIDENCE.filter((e) => e.status === "pending").length;
+    const review = EVIDENCE.filter((e) => e.status === "review").length;
+    const avgConf = EVIDENCE.reduce((sum, e) => sum + e.confidence, 0) / EVIDENCE.length;
+    const stats = [
+      { label: "监测市场", value: MARKETS.length, hint: "含进行中 / 即将截止 / 结算中" },
+      { label: "已接受证据", value: accepted, hint: "已通过核验并提交成功" },
+      { label: "核验中 / 人工复核", value: pending + " / " + review, hint: "低置信度或来源冲突自动转复核" },
+      { label: "平均置信度", value: avgConf.toFixed(2), hint: "全部示例证据的置信度均值" }
+    ];
+    $("#stats").innerHTML = stats.map((s) =>
+      '<div class="stat"><div class="label">' + esc(s.label) + '</div>' +
+      '<div class="value">' + esc(s.value) + '</div>' +
+      '<div class="hint">' + esc(s.hint) + "</div></div>"
+    ).join("");
+  }
+
+  let activeFilter = "all";
+  function renderMarkets() {
+    const keyword = $("#market-search").value.trim().toLowerCase();
+    const list = MARKETS.filter((m) =>
+      (activeFilter === "all" || m.status === activeFilter) &&
+      (!keyword || m.question.toLowerCase().includes(keyword) || m.id.includes(keyword))
+    );
+    $("#market-grid").innerHTML = list.length ? list.map((m) => {
+      const pct = Math.round((m.evidenceFound / m.evidenceTarget) * 100);
+      const outcomes = m.outcomes.map((o) =>
+        '<span class="outcome">' + esc(o.name) + " <strong>" + o.pct + "%</strong></span>"
+      ).join("");
+      return '<article class="card">' +
+        '<div class="card-top"><div><div class="market-id">' + esc(m.id) + "</div>" +
+        "<h3>" + esc(m.question) + "</h3></div>" +
+        '<span class="badge ' + m.status + '">' + esc(m.statusLabel) + "</span></div>" +
+        '<div class="meta">结算标准：' + esc(m.criteria) + "<br />截止时间：" + esc(m.deadline) + "</div>" +
+        '<div class="outcomes">' + outcomes + "</div>" +
+        '<div class="progress-label"><span>证据收集进度</span><span>' +
+          m.evidenceFound + " / " + m.evidenceTarget + " 条</span></div>" +
+        '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
+        "</article>";
+    }).join("") : '<div class="card empty">没有符合条件的市场，请调整筛选或搜索关键词。</div>';
+  }
+
+  function renderEvidence() {
+    $("#evidence-body").innerHTML = EVIDENCE.map((e) =>
+      "<tr>" +
+      '<td class="mono">' + esc(e.marketId) + "</td>" +
+      "<td><strong>" + esc(e.conclusion) + "</strong></td>" +
+      "<td>" + esc(e.summary) + "</td>" +
+      '<td><a href="' + esc(e.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(e.sourceName) + "</a></td>" +
+      '<td class="conf">' + e.confidence.toFixed(2) + "</td>" +
+      '<td><span class="badge ' + e.status + '">' + esc(e.statusLabel) + "</span></td>" +
+      '<td class="mono">' + esc(e.receiptId) + "</td>" +
+      "</tr>"
+    ).join("");
+  }
+
+  function renderWorkflow() {
+    $("#workflow").innerHTML = WORKFLOW.map((step, i) =>
+      '<div class="step"><div class="num">' + (i + 1) + "</div>" +
+      "<h3>" + esc(step.title) + "</h3><p>" + esc(step.text) + "</p></div>"
+    ).join("");
+  }
+
+  document.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderMarkets();
+    });
+  });
+  $("#market-search").addEventListener("input", renderMarkets);
+
+  $("#updated-at").textContent = new Date().toLocaleString("zh-CN", { hour12: false });
+  renderStats();
+  renderMarkets();
+  renderEvidence();
+  renderWorkflow();
+</script>
+</body>
+</html>
