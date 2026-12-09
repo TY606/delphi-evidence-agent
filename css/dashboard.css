@@ -186,3 +186,6 @@ h1{font-size:clamp(26px,3.6vw,40px)}
 .actions{margin-top:0}
 .btn{padding:6px 12px}
 @media(max-width:760px){.wrap{padding:18px 14px 36px}.donut-svg{width:118px;height:118px}.hbar-row{grid-template-columns:minmax(84px,1fr) 1.4fr 56px}}
+
+.yes-pct{font-size:20px}.yes-row{justify-content:flex-start;gap:14px}.card{padding-top:11px;padding-bottom:11px}.meta{line-height:1.55}.pool-value{font-size:16px}
+
