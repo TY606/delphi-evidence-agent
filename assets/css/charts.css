@@ -1,0 +1,25 @@
+/* Donut charts and panel polish. */
+/* Donut charts + demo polish */
+.donut-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-bottom:14px}
+.donut-panel{overflow:hidden}
+.donut-wrap{display:flex;gap:14px;align-items:center}
+.donut-svg{width:132px;height:132px;flex:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.donut-svg circle{transition:stroke-dasharray .6s ease}
+.donut-center-top{fill:var(--text);font-size:21px;font-weight:800}
+.donut-center-bottom{fill:var(--muted);font-size:10.5px}
+.donut-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:12px;min-width:0;flex:1}
+.donut-legend li{display:flex;align-items:center;gap:7px}
+.donut-legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.donut-legend .dl-label{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.panel,.stat,.card{box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.stat{background:linear-gradient(145deg,rgba(109,124,255,.20),var(--card) 55%,rgba(56,225,198,.12))}
+.stat .value{font-size:27px;letter-spacing:.2px}
+.analytics-head h2{background:linear-gradient(90deg,#fff,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel h3{letter-spacing:.2px}
+.card{transition:transform .18s ease,border-color .18s ease}
+.card:hover{transform:translateY(-2px);border-color:rgba(109,124,255,.65)}
+.hist-bar{box-shadow:0 4px 14px rgba(56,225,198,.25)}
+
+.donut-svg{width:112px;height:112px}
+.donut-legend{font-size:11.5px}
+.donut-legend .dl-label{white-space:normal;line-height:1.35}

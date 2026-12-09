@@ -1,0 +1,10 @@
+/* View router: chart-only home, detail views via sidebar. */
+/* View router: short chart-only home; detail views via sidebar */
+.view[hidden]{display:none!important}
+.controls{display:block!important;position:static;top:auto}
+.card-top{display:flex}
+.card-foot{display:flex}
+.card h3{white-space:normal;-webkit-line-clamp:2}
+#analytics-home .donut-grid{margin-bottom:10px}
+#analytics-home .chart-row{margin-bottom:0}
+footer{margin-top:14px}

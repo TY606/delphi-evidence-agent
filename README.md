@@ -231,65 +231,35 @@ export DELPHI_AGENT_BASE_URL="https://api.example.com"
 
 ## Dashboard
 
-仓库根目录的 [`dashboard.html`](dashboard.html) 是本项目的深色仪表盘页面，标题为 **Delphi Evidence Mining Agent**。它是一个零依赖的静态页面（原生 HTML / CSS / JavaScript，无需构建、无需安装任何包），用于集中查看市场、证据与工作流程状态。
+在线地址：https://ty606.github.io/delphi-evidence-agent/dashboard.html
 
-### 打开方式
+零依赖静态页面（原生 HTML / CSS / JavaScript），接入 Delphi 真实市场数据：
+主界面为图表数据面板（指标卡、环形图、横条图、折线图、热力图），
+统计分析、市场列表、收藏与各市场分类从左侧边栏进入各自界面，
+点击市场查看详情数据表与证据提交入口。支持中英文切换、搜索、筛选、排序与 60 秒自动刷新。
 
-克隆仓库后直接用浏览器打开该文件即可：
+本地运行：`python -m http.server 8000` 后打开 http://localhost:8000/dashboard.html
 
-```bash
-git clone https://github.com/TY606/delphi-evidence-agent.git
-cd delphi-evidence-agent
-# 用浏览器打开 dashboard.html，例如：
-open dashboard.html        # macOS
-# xdg-open dashboard.html  # Linux
-# start dashboard.html     # Windows
-```
-
-也可以用任意静态文件服务器托管，例如 `python -m http.server 8000` 后访问 `http://localhost:8000/dashboard.html`。如需在线访问，可在仓库 Settings → Pages 中启用 GitHub Pages 后通过生成的地址打开（本仓库默认未开启 Pages）。
-
-### 页面结构
-
-- **顶部标题区**：项目标题、简介、Agent 状态与最后更新时间；
-- **统计概览**：监测市场数、已接受证据数、核验中 / 人工复核数与平均置信度，由页面脚本根据数据自动计算；
-- **市场卡片**：每个市场的 ID、问题、状态徽章（进行中 / 即将截止 / 结算中）、结算标准、截止时间、结果选项占比与证据收集进度条；支持按状态筛选和按问题 / ID 关键词搜索；
-- **证据状态**：表格列出每条证据所属市场、结论、摘要、来源链接、置信度、状态（已接受 / 核验中 / 人工复核）与提交回执 ID；
-- **工作流程**：接收任务 → 解析问题 → 检索证据 → 评估相关性 → 可信度核验 → 结构化摘要 → 提交与回执，共七个步骤的卡片说明。
-
-### 数据说明与接入真实数据
-
-页面中内置的市场与证据为**示例数据**（位于 `dashboard.html` 脚本的 `MARKETS`、`EVIDENCE`、`WORKFLOW` 数组中），字段结构与上文 API 约定及 `main.py` 客户端保持一致，用于展示界面与字段。接入真实数据时：
-
-1. 用 `main.py` 读取数据，例如 `python main.py markets --status open` 读取市场、`python main.py evidence <market_id>` 读取已提交证据、`python main.py result <receipt_id>` 查询提交结果（API 地址与密钥通过环境变量 `DELPHI_API_BASE_URL`、`DELPHI_API_KEY` 配置）；
-2. 将接口返回的 JSON 按相同字段映射到 `MARKETS` / `EVIDENCE` 数组，或改为在页面脚本中用 `fetch` 请求你的 API 后再渲染；
-3. 状态值请使用页面已定义的徽章样式：市场为 `open` / `closing` / `resolving`，证据为 `accepted` / `pending` / `review`。
-
-注意：不要把真实 API 密钥写进 `dashboard.html` 并提交到公开仓库；如需在浏览器端请求接口，请通过后端代理转发并在服务端保管密钥。
+数据说明：优先直连 `https://competition.delphi.fyi/markets.json`，接口无 CORS 头时
+自动回退同源快照 `data/markets.json`（GitHub Actions 每 30 分钟同步）。
 
 ## 仓库结构
 
+完整目录树与“想改什么去哪找”见 [docs/architecture.md](docs/architecture.md)。概览：
+
 ```text
-delphi-evidence-agent/
-├── dashboard.html          # 仪表盘页面结构（引用 css/js，在线地址见 Dashboard 章节）
-├── css/dashboard.css       # 仪表盘样式
-├── js/dashboard.js         # 仪表盘逻辑：真实数据、分类分组、收藏、详情弹窗、概率曲线、证据表单
-├── main.py                 # Delphi Evidence API 命令行客户端
-├── src/evidence.py         # 证据包校验与组包（Python 侧）
-├── tests/                  # 结构与证据模块测试
-├── docs/architecture.md    # 架构与数据流说明
-├── markets.json            # GitHub Actions 每 30 分钟同步的真实市场快照
-└── .github/workflows/update-markets.yml
+dashboard.html        # 页面骨架（侧边栏 + 三个视图）
+assets/css/           # 样式：base / analytics / charts / dashboard-grid / layout / compact / views
+assets/js/core/       # 配置、文案、状态、数据拉取
+assets/js/features/   # 概率历史、语言、详情弹窗与证据表单
+assets/js/views/      # 数据总览 / 市场列表 / 统计分析
+assets/js/app.js      # 入口：事件与视图路由
+data/markets.json     # 真实市场快照（Actions 同步，勿手改）
+main.py               # 命令行入口（薄封装）
+src/delphi_agent/     # Python 包：client.py / cli.py / evidence.py
+tests/                # 结构、证据、客户端测试
+docs/architecture.md  # 架构与数据流说明
 ```
-
-本地运行仪表盘与测试：
-
-```bash
-python -m http.server 8000
-# 打开 http://localhost:8000/dashboard.html
-python -m unittest discover -s tests
-```
-
-注：Dashboard 章节中提到的单文件说明已更新为上述拆分结构；在线功能与地址不变：https://ty606.github.io/delphi-evidence-agent/dashboard.html
 
 ## 统计分析
 
