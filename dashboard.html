@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Delphi Evidence Mining Agent</title>
 <meta name="description" content="Delphi prediction market evidence dashboard: live markets, YES probability, deadlines, prize pools, analytics charts and evidence submission." />
-<link rel="stylesheet" href="css/dashboard.css?v=20261210d" />
+<link rel="stylesheet" href="css/dashboard.css?v=20261210e" />
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand"><span class="brand-mark">◉</span><div><strong>Delphi</strong><span>Evidence Agent</span></div></div>
     <nav class="side-nav">
-      <a class="active" href="#top">▦ 数据总览</a>
-      <a href="#analytics">◔ 统计分析</a>
-      <a href="#groups">☰ 市场列表</a>
-      <a href="#groups">★ 收藏关注</a>
+      <a class="active" href="#overview" data-view="overview">▦ 数据总览</a>
+      <a href="#analytics" data-view="analytics">◔ 统计分析</a>
+      <a href="#markets" data-view="markets">☰ 市场列表</a>
+      <a href="#favorites" data-view="markets" data-nav-filter="favorites">★ 收藏关注</a>
     </nav>
     <div class="side-title">市场分类</div>
     <div id="side-cats" class="side-cats"></div>
@@ -34,8 +34,15 @@
     </header>
     <div class="wrap">
       <p class="status-line"><span class="dot" id="dot"></span><span id="status"></span></p>
-      <div class="stats" id="stats"></div>
-      <section id="analytics"></section>
+      <div class="banner" id="banner" role="alert"></div>
+      <section class="view" id="view-overview">
+        <div class="stats" id="stats"></div>
+        <section id="analytics-home"></section>
+      </section>
+      <section class="view" id="view-analytics" hidden>
+        <section id="analytics"></section>
+      </section>
+      <section class="view" id="view-markets" hidden>
       <div class="controls">
         <div class="toolbar">
           <input type="search" id="search" />
@@ -52,8 +59,8 @@
         </div>
         <div class="category-bar" id="category-bar"></div>
       </div>
-      <div class="banner" id="banner" role="alert"></div>
       <main id="groups"></main>
+      </section>
       <footer id="footer"></footer>
     </div>
   </div>
@@ -61,6 +68,6 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
   <div class="modal" id="modal"></div>
 </div>
-<script src="js/dashboard.js?v=20261210d"></script>
+<script src="js/dashboard.js?v=20261210e"></script>
 </body>
 </html>

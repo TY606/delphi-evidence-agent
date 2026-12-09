@@ -13,8 +13,8 @@ from evidence import build_evidence_payload, validate_evidence_item  # noqa: E40
 class DashboardStructureTest(unittest.TestCase):
     def test_dashboard_references_external_assets(self):
         html = (ROOT / "dashboard.html").read_text(encoding="utf-8")
-        self.assertIn('href="css/dashboard.css"', html)
-        self.assertIn('src="js/dashboard.js"', html)
+        self.assertIn('href="css/dashboard.css', html)
+        self.assertIn('src="js/dashboard.js', html)
         self.assertNotIn("<style>", html)
 
     def test_asset_files_exist_and_keep_features(self):
