@@ -59,7 +59,7 @@ document.addEventListener("click", (event) => {
 
 // Sidebar view router: home is charts only; lists/tables live in their own views.
 function showView(name) {
-  ["overview", "analytics", "markets"].forEach((v) => {
+  ["overview", "analytics", "prediction", "markets"].forEach((v) => {
     const el = document.querySelector("#view-" + v);
     if (el) el.hidden = v !== name;
   });

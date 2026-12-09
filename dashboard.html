@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Delphi Evidence Mining Agent</title>
 <meta name="description" content="Delphi prediction market evidence dashboard: live markets, YES probability, deadlines, prize pools, analytics charts and evidence submission." />
-<link rel="stylesheet" href="assets/css/base.css?v=20261210k" />
-<link rel="stylesheet" href="assets/css/analytics.css?v=20261210k" />
-<link rel="stylesheet" href="assets/css/charts.css?v=20261210k" />
-<link rel="stylesheet" href="assets/css/dashboard-grid.css?v=20261210k" />
-<link rel="stylesheet" href="assets/css/layout.css?v=20261210k" />
-<link rel="stylesheet" href="assets/css/compact.css?v=20261210k" />
-<link rel="stylesheet" href="assets/css/views.css?v=20261210k" />
+<link rel="stylesheet" href="assets/css/base.css?v=20261210l" />
+<link rel="stylesheet" href="assets/css/analytics.css?v=20261210l" />
+<link rel="stylesheet" href="assets/css/charts.css?v=20261210l" />
+<link rel="stylesheet" href="assets/css/dashboard-grid.css?v=20261210l" />
+<link rel="stylesheet" href="assets/css/layout.css?v=20261210l" />
+<link rel="stylesheet" href="assets/css/compact.css?v=20261210l" />
+<link rel="stylesheet" href="assets/css/views.css?v=20261210l" />
 </head>
 <body>
 <div class="layout">
@@ -20,11 +20,13 @@
     <nav class="side-nav">
       <a class="active" href="#overview" data-view="overview">▦ 数据总览</a>
       <a href="#analytics" data-view="analytics">◔ 统计分析</a>
+      <a href="#prediction" data-view="prediction">◎ 预测模块</a>
       <a href="#markets" data-view="markets">☰ 市场列表</a>
       <a href="#favorites" data-view="markets" data-nav-filter="favorites">★ 收藏关注</a>
     </nav>
     <div class="side-title">市场分类</div>
     <div id="side-cats" class="side-cats"></div>
+    <section class="panel" id="chat-panel"><h3>预测聊天分析</h3><div id="chat-log" class="chat-log"><p>输入关键词或问题，我会检索 Delphi 市场与链上数据，给出预测倾向、置信度和依据。</p></div><div class="chat-row"><input id="chat-input" type="text" placeholder="例如：Kubernetes / 比特币 / 天气"><button id="chat-send" type="button">分析</button></div></section>
     <div class="side-foot">真实数据<br />competition.delphi.fyi</div>
   </aside>
   <div class="main-col" id="top">
@@ -44,8 +46,9 @@
       <section class="view" id="view-overview">
         <div class="stats" id="stats"></div>
         <section id="analytics-home"></section>
+      </section>
+      <section class="view" id="view-prediction" hidden>
         <section id="prediction-home"></section>
-        <section class="panel" id="chat-panel"><h3>预测聊天分析</h3><div id="chat-log" class="chat-log"><p>输入关键词或问题，我会检索 Delphi 市场与链上数据，给出预测倾向、置信度和依据。</p></div><div class="chat-row"><input id="chat-input" type="text" placeholder="例如：Kubernetes / 比特币 / 天气"><button id="chat-send" type="button">分析</button></div></section>
         <section id="chain-activity"></section>
       </section>
       <section class="view" id="view-analytics" hidden>
@@ -77,16 +80,16 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
   <div class="modal" id="modal"></div>
 </div>
-<script src="assets/js/core/config.js?v=20261210k"></script>
-<script src="assets/js/core/i18n.js?v=20261210k"></script>
-<script src="assets/js/core/state.js?v=20261210k"></script>
-<script src="assets/js/features/history.js?v=20261210k"></script>
-<script src="assets/js/features/language.js?v=20261210k"></script>
-<script src="assets/js/views/overview.js?v=20261210k"></script>
-<script src="assets/js/views/markets.js?v=20261210k"></script>
-<script src="assets/js/features/modal-evidence.js?v=20261210k"></script>
-<script src="assets/js/views/analytics.js?v=20261210k"></script>
-<script src="assets/js/core/data.js?v=20261210k"></script>
-<script src="assets/js/app.js?v=20261210k"></script>
+<script src="assets/js/core/config.js?v=20261210l"></script>
+<script src="assets/js/core/i18n.js?v=20261210l"></script>
+<script src="assets/js/core/state.js?v=20261210l"></script>
+<script src="assets/js/features/history.js?v=20261210l"></script>
+<script src="assets/js/features/language.js?v=20261210l"></script>
+<script src="assets/js/views/overview.js?v=20261210l"></script>
+<script src="assets/js/views/markets.js?v=20261210l"></script>
+<script src="assets/js/features/modal-evidence.js?v=20261210l"></script>
+<script src="assets/js/views/analytics.js?v=20261210l"></script>
+<script src="assets/js/core/data.js?v=20261210l"></script>
+<script src="assets/js/app.js?v=20261210l"></script>
 </body>
 </html>
