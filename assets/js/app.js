@@ -112,7 +112,10 @@ function chatAnalyze(preset) {
       html = '<strong>预测 ' + (avg >= 0.5 ? "YES" : "NO") + '</strong> · 综合概率 ' + pctText(avg) + ' · 置信度 ' + (conf * 100).toFixed(0) + '%<br>检索 ' + hits.length + ' 个市场（奖池加权），其中证据开放 ' + ev + ' 个。' +
         hits.map((x) => '<div class="chat-hit">' + esc(x.m.question || "") + '<span>YES ' + pctText(yesProb(x.m)) + ' · ' + (x.m.evidenceOpen ? "证据开放" : "证据关闭") + '</span></div>').join("");
     }
-    const typing = log.querySelector(".typing"); if (typing) typing.outerHTML = '<div class="msg bot">' + html + '</div>';
+    const typing = log.querySelector(".typing"); if (typing) typing.outerHTML = '<div class="msg bot">结果已悬浮显示在主界面。</div>';
+    const floatEl = $("#chat-float");
+    if (floatEl) { floatEl.hidden = false; floatEl.innerHTML = '<div class="chat-float-head"><strong>预测分析结果</strong><button type="button" id="chat-float-close">×</button></div><div class="chat-float-body">' + html + '</div>';
+      $("#chat-float-close")?.addEventListener("click", () => { floatEl.hidden = true; }); }
     log.scrollTop = log.scrollHeight;
   }, 450);
 }
