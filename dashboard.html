@@ -4,163 +4,108 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Delphi Evidence Mining Agent</title>
-<meta name="description" content="Delphi 预测市场证据挖掘 Agent 深色仪表盘：实时市场、YES 概率、截止时间、奖池与证据状态。" />
+<meta name="description" content="Delphi prediction market evidence dashboard: live markets, YES probability, deadlines and prize pools." />
 <style>
-  :root{--bg:#0b1020;--bg-soft:#111831;--card:#151d3a;--card-2:#1a2450;--border:#2a3770;--text:#eef2ff;--muted:#9aa7d0;--accent:#6d7cff;--accent-2:#38e1c6;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--blue:#60a5fa;--radius:16px;--shadow:0 18px 40px rgba(0,0,0,.35)}
+  :root{--bg:#0b1020;--panel:#131a33;--card:#151d3a;--border:#2a3770;--text:#eef2ff;--muted:#9aa7d0;--accent:#6d7cff;--teal:#38e1c6;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--radius:14px}
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(109,124,255,.35),transparent 60%),radial-gradient(700px 420px at -10% 20%,rgba(56,225,198,.18),transparent 55%),var(--bg);color:var(--text);min-height:100vh}
-  a{color:var(--accent-2);text-decoration:none}a:hover{text-decoration:underline}
-  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 56px}
-  header.hero{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;padding:28px;border:1px solid var(--border);border-radius:22px;background:linear-gradient(135deg,rgba(109,124,255,.22),rgba(56,225,198,.10)),var(--bg-soft);box-shadow:var(--shadow)}
-  .eyebrow{color:var(--accent-2);letter-spacing:.18em;font-size:12px;font-weight:700}
-  h1{margin:8px 0 10px;font-size:clamp(28px,4.5vw,44px);line-height:1.12}
-  .subtitle{margin:0;color:var(--muted);max-width:680px;line-height:1.7}
-  .hero-meta{text-align:right;color:var(--muted);font-size:13px;line-height:1.9}
-  .live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:7px;box-shadow:0 0 0 5px rgba(52,211,153,.16)}
-  .live-dot.error{background:var(--red);box-shadow:0 0 0 5px rgba(251,113,133,.16)}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(800px 420px at 90% -10%,rgba(109,124,255,.30),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+  a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 40px}
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+  h1{margin:0;font-size:clamp(22px,3.4vw,32px)}
+  .head-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .lang-switch{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+  .lang-btn{background:var(--panel);color:var(--muted);border:none;padding:7px 15px;cursor:pointer;font-size:13px;font-weight:700}
+  .lang-btn.active{background:var(--accent);color:#fff}
   .refresh-btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:700}
   .refresh-btn:disabled{opacity:.55;cursor:wait}
-  .lang-switch{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-bottom:6px}
-  .lang-btn{background:var(--bg-soft);color:var(--muted);border:none;padding:7px 16px;cursor:pointer;font-size:13px;font-weight:700}
-  .lang-btn.active{background:var(--accent);color:#fff}
-  .stats{display:grid;gap:16px;margin:22px 0;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-  .stat,.card,.panel{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .stat{padding:20px}.stat .label{color:var(--muted);font-size:13px}.stat .value{font-size:30px;font-weight:800;margin:8px 0 4px;word-break:break-all}.stat .hint{color:var(--muted);font-size:12px;line-height:1.6}
-  section{margin-top:34px}
-  .section-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}
-  h2{margin:0;font-size:23px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
-  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .toolbar input[type="search"],.toolbar select{background:var(--bg-soft);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 15px;outline:none}
-  .toolbar input[type="search"]{min-width:210px}
+  .status-line{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
+  .dot.error{background:var(--red)}
+  .stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .stat .label{color:var(--muted);font-size:12px}
+  .stat .value{font-size:24px;font-weight:800;margin-top:4px;word-break:break-all}
+  .controls{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);padding:12px 0 10px;border-bottom:1px solid var(--border);margin-bottom:18px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .toolbar input[type="search"],.toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 15px;outline:none;font-size:14px}
+  .toolbar input[type="search"]{flex:1 1 240px}
   .toolbar input[type="search"]:focus,.toolbar select:focus{border-color:var(--accent)}
-  .chip-btn{background:var(--bg-soft);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 15px;cursor:pointer;font-size:13px}
-  .chip-btn:hover{color:var(--text);border-color:var(--accent)}
-  .chip-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-  .category-bar{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 20px;align-items:center}
-  .category-bar .bar-label{color:var(--muted);font-size:13px;font-weight:700;margin-right:2px}
-  .cat-btn{background:rgba(56,225,198,.08);color:var(--muted);border:1px solid rgba(56,225,198,.35);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px}
-  .cat-btn:hover{color:var(--text)}
-  .cat-btn.active{background:var(--accent-2);border-color:var(--accent-2);color:#08101f;font-weight:700}
-  .cat-btn .count{opacity:.75;font-size:12px;margin-left:5px}
-  .banner{display:none;margin:0 0 16px;padding:14px 18px;border-radius:var(--radius);border:1px solid rgba(251,113,133,.55);background:rgba(251,113,133,.12);color:#fecdd3;line-height:1.7;font-size:14px}
+  .chip{background:var(--panel);color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px}
+  .chip:hover{color:var(--text)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .category-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .cat{background:rgba(56,225,198,.07);color:var(--muted);border:1px solid rgba(56,225,198,.32);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:12.5px}
+  .cat:hover{color:var(--text)}
+  .cat.active{background:var(--teal);border-color:var(--teal);color:#08101f;font-weight:700}
+  .cat .n{opacity:.75;margin-left:5px}
+  .banner{display:none;margin-bottom:14px;padding:12px 16px;border-radius:var(--radius);border:1px solid rgba(251,113,133,.55);background:rgba(251,113,133,.12);color:#fecdd3;font-size:14px}
   .banner.show{display:block}
-  .category-group{margin-bottom:30px}
-  .group-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-  .group-head h3{margin:0;font-size:19px}
-  .group-head .group-meta{color:var(--muted);font-size:13px}
-  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
-  .card{padding:20px;display:flex;flex-direction:column;gap:12px}
-  .card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-  .market-id{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace;word-break:break-all}
-  .card h3{margin:4px 0 0;font-size:17px;line-height:1.5}
-  .badge{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid}
-  .badge.open,.badge.accepted{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12)}
-  .badge.closing,.badge.pending{color:var(--amber);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12)}
-  .badge.closed,.badge.review{color:var(--red);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.12)}
-  .badge.other{color:var(--blue);border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.12)}
-  .meta{color:var(--muted);font-size:13px;line-height:1.85}.meta strong{color:var(--text)}
-  .yes-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  .yes-label{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.08em}
-  .yes-value{font-size:30px;font-weight:800;color:var(--accent-2)}
-  .progress{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-  .progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s ease}
-  .progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
-  .pool{border-top:1px dashed var(--border);padding-top:12px}.pool-total{font-size:20px;font-weight:800}   .card-actions{margin-top:auto;padding-top:4px}   .open-market-btn{display:inline-block;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}   .open-market-btn:hover{background:var(--accent-2);border-color:var(--accent-2);color:#08101f;text-decoration:none}
-  .empty{color:var(--muted);padding:28px;text-align:center}
-  .panel{padding:8px 20px;overflow-x:auto}
-  table{width:100%;border-collapse:collapse;min-width:900px;font-size:14px}
-  th,td{text-align:left;padding:14px 10px;border-bottom:1px solid rgba(42,55,112,.65);vertical-align:top}
-  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.06em}
-  tr:last-child td{border-bottom:none}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
-  .workflow{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-  .step{padding:20px 16px;border-radius:var(--radius);background:var(--bg-soft);border:1px solid var(--border)}
-  .step .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#08101f;font-weight:800;margin-bottom:12px}
-  .step h3{margin:0 0 7px;font-size:15px}.step p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
-  .note{margin-top:22px;padding:18px 20px;border-radius:var(--radius);border:1px dashed var(--border);color:var(--muted);background:rgba(17,24,49,.65);line-height:1.8;font-size:13.5px}
-  code{background:rgba(109,124,255,.16);border:1px solid rgba(109,124,255,.35);padding:1px 6px;border-radius:6px;color:var(--text);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
-  footer{margin-top:40px;color:var(--muted);font-size:13px;text-align:center;line-height:1.9}
-  @media(max-width:640px){.hero-meta{text-align:left}.toolbar input[type="search"]{min-width:0;width:100%}}
+  .group{margin-bottom:26px}
+  .group-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:14px}
+  .group-head h2{margin:0;font-size:18px}
+  .group-head span{color:var(--muted);font-size:12.5px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .cat-label{color:var(--muted);font-size:11.5px;margin-bottom:3px}
+  .card h3{margin:0;font-size:16px;line-height:1.45}
+  .badge{flex:none;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+  .badge.open{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12)}
+  .badge.closed{color:var(--red);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.12)}
+  .badge.other{color:#60a5fa;border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.12)}
+  .yes-row{display:flex;align-items:baseline;justify-content:space-between}
+  .yes-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em}
+  .yes-value{font-size:26px;font-weight:800;color:var(--teal)}
+  .bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .5s ease}
+  .meta{color:var(--muted);font-size:12.5px;line-height:1.75}
+  .meta strong{color:var(--text)}
+  .card-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}
+  .pool-label{color:var(--muted);font-size:11.5px}
+  .pool-value{font-size:18px;font-weight:800}
+  .open-btn{flex:none;background:var(--accent);color:#fff;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700}
+  .open-btn:hover{background:var(--teal);color:#08101f;text-decoration:none}
+  .empty{color:var(--muted);padding:28px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+  footer{margin-top:30px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.9}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div>
-      <div class="eyebrow">DELPHI · PREDICTION MARKET · EVIDENCE MINING</div>
-      <h1>Delphi Evidence Mining Agent</h1>
-      <p class="subtitle" id="subtitle"></p>
-    </div>
-    <div class="hero-meta">
+  <header>
+    <h1>Delphi Evidence Mining Agent</h1>
+    <div class="head-actions">
       <div class="lang-switch" role="group" aria-label="Language / 语言">
         <button class="lang-btn" id="lang-zh" type="button">中文</button>
         <button class="lang-btn" id="lang-en" type="button">EN</button>
       </div>
-      <div><span class="live-dot" id="live-dot"></span><span id="data-status"></span></div>
-      <div><span id="updated-label"></span><span id="updated-at">—</span></div>
-      <div id="auto-refresh-label"></div>
-      <div><button class="refresh-btn" id="refresh-btn" type="button"></button></div>
-      <div><span id="source-label"></span><a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a></div>
-      <div><span id="repo-label"></span><a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a></div>
+      <button class="refresh-btn" id="refresh-btn" type="button"></button>
     </div>
   </header>
+  <p class="status-line"><span class="dot" id="dot"></span><span id="status"></span></p>
 
   <div class="stats" id="stats"></div>
 
-  <section aria-labelledby="markets-title">
-    <div class="section-head">
-      <div>
-        <h2 id="markets-title"></h2>
-        <p id="markets-desc"></p>
-      </div>
-      <div class="toolbar">
-        <input type="search" id="market-search" />
-        <select id="sort-select">
-          <option value="deadline"></option>
-          <option value="yes-desc"></option>
-          <option value="yes-asc"></option>
-          <option value="pool-desc"></option>
-        </select>
-        <button class="chip-btn active" data-filter="all" type="button"></button>
-        <button class="chip-btn" data-filter="open" type="button"></button>
-        <button class="chip-btn" data-filter="evidence" type="button"></button>
-      </div>
+  <div class="controls">
+    <div class="toolbar">
+      <input type="search" id="search" />
+      <select id="sort">
+        <option value="deadline"></option>
+        <option value="yes-desc"></option>
+        <option value="yes-asc"></option>
+        <option value="pool-desc"></option>
+      </select>
+      <button class="chip active" data-filter="all" type="button"></button>
+      <button class="chip" data-filter="open" type="button"></button>
+      <button class="chip" data-filter="evidence" type="button"></button>
     </div>
     <div class="category-bar" id="category-bar"></div>
-    <div class="banner" id="error-banner" role="alert"></div>
-    <div id="market-groups"><div class="card empty" id="loading-card"></div></div>
-  </section>
+  </div>
 
-  <section aria-labelledby="evidence-title">
-    <div class="section-head">
-      <div>
-        <h2 id="evidence-title"></h2>
-        <p id="evidence-desc"></p>
-      </div>
-    </div>
-    <div class="panel">
-      <table>
-        <thead><tr id="evidence-head"></tr></thead>
-        <tbody id="evidence-body"></tbody>
-      </table>
-    </div>
-  </section>
+  <div class="banner" id="banner" role="alert"></div>
+  <main id="groups"></main>
 
-  <section aria-labelledby="workflow-title">
-    <div class="section-head">
-      <div>
-        <h2 id="workflow-title"></h2>
-        <p id="workflow-desc"></p>
-      </div>
-    </div>
-    <div class="workflow" id="workflow"></div>
-    <div class="note" id="data-note"></div>
-  </section>
-
-  <footer>
-    delphi-evidence-agent · ai-agent / prediction-market / evidence-mining / delphi / gensyn<br />
-    MIT License · <a href="https://github.com/TY606/delphi-evidence-agent">github.com/TY606/delphi-evidence-agent</a>
-  </footer>
+  <footer id="footer"></footer>
 </div>
 
 <script>
@@ -171,264 +116,159 @@
 
   const I18N = {
     zh: {
-      subtitle: "面向 Delphi 预测市场的 AI 证据挖掘仪表盘：实时读取 Delphi Competition 市场数据，集中查看市场问题、YES 概率、截止时间、奖池与证据开放状态。",
-      loading: "正在加载真实数据…", updated: "最后更新：", source: "数据源：", repo: "仓库：",
-      autoRefresh: (s) => "自动刷新：每 60 秒（" + s + " 秒后）",
       refresh: "立即刷新", refreshing: "刷新中…",
-      connected: (n, src) => "真实数据已连接（" + n + " 个市场 · " + src + "）",
-      direct: "接口直连", snapshot: "同源快照（接口无 CORS 头，Actions 每 30 分钟同步）",
+      loading: "正在加载真实数据…",
+      status: (n, src, time, s) => n + " 个市场 · " + src + " · 更新于 " + time + " · " + s + " 秒后自动刷新",
+      direct: "接口直连", snapshot: "同源快照",
       loadFailed: "数据加载失败",
-      loadError: (msg, keep) => "无法加载真实市场数据（" + msg + "）。" + (keep ? "页面保留上一次成功加载的数据，将在下个周期自动重试。" : "请检查网络后点击「立即刷新」重试。"),
-      loadingMarkets: "正在加载真实市场…", failedCard: "真实数据加载失败，请稍后刷新重试。", failedRow: "真实数据加载失败。",
-      statTotal: "真实市场总数", statTotalHint: "来自 competition.delphi.fyi",
-      statOpen: "进行中 / 证据开放", statOpenHint: "status=open / evidenceOpen=true",
-      statPool: "奖池合计（原始单位）", statPoolHint: "全部市场 judgement + settlement",
-      statAvgYes: "平均 YES 概率", statAvgYesHint: "odds.Yes 的平均值",
-      marketsTitle: "真实市场（按分类分组）",
-      marketsDesc: "数据来自 Delphi Competition 公开接口，每 60 秒自动刷新；可按分类筛选、搜索与排序，市场按 category 分组显示。",
-      searchPlaceholder: "搜索市场问题 / 分类 / 地址", searchLabel: "搜索市场", sortLabel: "排序方式",
-      sortDeadline: "按截止时间（近→远）", sortYesDesc: "按 YES 概率（高→低）", sortYesAsc: "按 YES 概率（低→高）", sortPool: "按奖池（高→低）",
-      filterAll: "全部", filterOpen: "进行中", filterEvidence: "证据开放",
-      categoryLabel: "分类：", allCategories: "全部分类", uncategorized: "未分类",
-      groupMeta: (n, open, ev) => n + " 个市场 · " + open + " 个进行中 · " + ev + " 个证据开放",
-      noMarkets: "没有符合条件的市场，请调整分类、筛选或搜索关键词。",
-      open: "进行中", unknownStatus: "未知状态", untitled: "（无标题市场）",
-      yesProb: "YES 概率", deadline: "截止时间：", evidenceDeadline: "证据截止：", evidenceState: "证据状态：",
-      evidenceOpen: "开放", evidenceClosed: "未开放",
-      pool: "奖池（原始单位）", remaining: "剩余合计", openMarket: "Open market ↗",
-      remainingIn: (s) => "还剩约 " + s, overdue: (s) => "已截止约 " + s,
+      loadError: (msg, keep) => "无法加载真实市场数据（" + msg + "）。" + (keep ? "已保留上次数据，将自动重试。" : "请点击「立即刷新」重试。"),
+      statTotal: "市场总数", statOpen: "进行中 / 证据开放", statPool: "奖池合计（原始单位）", statAvgYes: "平均 YES 概率",
+      search: "搜索问题 / 分类 / 地址", sortLabel: "排序方式",
+      sortDeadline: "截止时间（近→远）", sortYesDesc: "YES 概率（高→低）", sortYesAsc: "YES 概率（低→高）", sortPool: "奖池（高→低）",
+      all: "全部", open: "进行中", evidence: "证据开放",
+      allCategories: "全部分类", uncategorized: "未分类",
+      groupMeta: (n, open, ev) => n + " 个市场 · " + open + " 进行中 · " + ev + " 证据开放",
+      noMarkets: "没有符合条件的市场。", loadingMarkets: "正在加载真实市场…", failed: "真实数据加载失败，请稍后刷新。",
+      unknown: "未知状态", untitled: "（无标题市场）",
+      yesProb: "YES 概率", deadline: "截止", evidenceDeadline: "证据截止", evidenceOpen: "证据开放", evidenceClosed: "证据未开放",
+      pool: "奖池（原始单位）", remaining: "剩余", openMarket: "Open market ↗",
+      inAbout: (s) => "还剩约 " + s, endedAbout: (s) => "已截止约 " + s,
       minutes: " 分钟", hours: " 小时", days: " 天",
-      evidenceTitle: "证据状态",
-      evidenceDesc: "由真实市场数据派生（随分类筛选同步）：证据是否开放、证据截止时间与 judgement 奖池剩余。",
-      thQuestion: "市场问题", thCategory: "分类", thYes: "YES 概率", thEvidence: "证据状态",
-      thEvidenceDeadline: "证据截止", thMarketDeadline: "市场截止", thJudgementLeft: "judgement 奖池剩余",
-      evidenceOpenBadge: "证据开放", evidenceClosedBadge: "证据未开放", noData: "暂无市场数据。",
-      workflowTitle: "工作流程", workflowDesc: "从接收市场问题到提交证据、保存回执的七个步骤。",
-      workflow: [
-        { title: "接收任务", text: "读取真实市场列表，锁定待结算或证据开放的市场。" },
-        { title: "解析问题", text: "提取结算条件、结果选项、截止时间与关键实体。" },
-        { title: "检索证据", text: "从新闻、官方公告、数据平台等公开来源收集候选证据。" },
-        { title: "评估相关性", text: "逐条判断证据与结算条件的相关程度。" },
-        { title: "可信度核验", text: "多源交叉验证来源权威性与一致性，给出置信度。" },
-        { title: "结构化摘要", text: "汇总证据，生成结论、依据与来源链接记录。" },
-        { title: "提交与回执", text: "在证据截止前提交证据并保存回执，低置信度转人工复核。" }
-      ],
-      note: "<strong>数据说明：</strong>本页优先通过 <code>fetch(\"https://competition.delphi.fyi/markets.json\")</code> 直连读取真实市场数据；该接口未返回跨域（CORS）响应头时，浏览器会拦截直连，此时自动回退到同源快照 <code>markets.json</code>（由仓库 GitHub Actions 工作流 <code>update-markets.yml</code> 每 30 分钟从同一接口同步）。市场按接口的 <code>categoryLabel</code> / <code>category</code> 字段分类筛选与分组。奖池接口未标注币种与小数位，本页按接口原始数值展示（judgement + settlement），不做币种换算。页面每 60 秒自动刷新。证据结论仅供参考，不构成投资或交易建议。"
+      footer: '数据：<a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a>（无 CORS 头时使用 Actions 每 30 分钟同步的同源快照）· 奖池为接口原始单位 · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
     },
     en: {
-      subtitle: "An AI evidence-mining dashboard for Delphi prediction markets: live Delphi Competition markets with questions, YES probabilities, deadlines, prize pools and evidence status.",
-      loading: "Loading live data…", updated: "Last updated: ", source: "Data source: ", repo: "Repository: ",
-      autoRefresh: (s) => "Auto-refresh: every 60s (in " + s + "s)",
       refresh: "Refresh now", refreshing: "Refreshing…",
-      connected: (n, src) => "Live data connected (" + n + " markets · " + src + ")",
-      direct: "direct API", snapshot: "same-origin snapshot (API has no CORS headers; synced by Actions every 30 min)",
+      loading: "Loading live data…",
+      status: (n, src, time, s) => n + " markets · " + src + " · updated " + time + " · auto-refresh in " + s + "s",
+      direct: "direct API", snapshot: "same-origin snapshot",
       loadFailed: "Failed to load data",
-      loadError: (msg, keep) => "Could not load live market data (" + msg + "). " + (keep ? "Showing the last successful data; will retry next cycle." : "Check your connection and click Refresh now."),
-      loadingMarkets: "Loading live markets…", failedCard: "Failed to load live data. Please refresh later.", failedRow: "Failed to load live data.",
-      statTotal: "Total live markets", statTotalHint: "From competition.delphi.fyi",
-      statOpen: "Open / evidence open", statOpenHint: "status=open / evidenceOpen=true",
-      statPool: "Total prize pool (raw units)", statPoolHint: "All markets, judgement + settlement",
-      statAvgYes: "Average YES probability", statAvgYesHint: "Mean of odds.Yes",
-      marketsTitle: "Live markets (grouped by category)",
-      marketsDesc: "Live data from the Delphi Competition API, auto-refreshed every 60 seconds. Filter by category, search and sort; markets are grouped by category.",
-      searchPlaceholder: "Search question / category / address", searchLabel: "Search markets", sortLabel: "Sort by",
-      sortDeadline: "Deadline (soonest first)", sortYesDesc: "YES probability (high to low)", sortYesAsc: "YES probability (low to high)", sortPool: "Prize pool (high to low)",
-      filterAll: "All", filterOpen: "Open", filterEvidence: "Evidence open",
-      categoryLabel: "Category:", allCategories: "All categories", uncategorized: "Uncategorized",
+      loadError: (msg, keep) => "Could not load live market data (" + msg + "). " + (keep ? "Showing last data; will retry." : "Click Refresh now to retry."),
+      statTotal: "Total markets", statOpen: "Open / evidence open", statPool: "Total pool (raw units)", statAvgYes: "Average YES probability",
+      search: "Search question / category / address", sortLabel: "Sort by",
+      sortDeadline: "Deadline (soonest)", sortYesDesc: "YES probability (high→low)", sortYesAsc: "YES probability (low→high)", sortPool: "Prize pool (high→low)",
+      all: "All", open: "Open", evidence: "Evidence open",
+      allCategories: "All categories", uncategorized: "Uncategorized",
       groupMeta: (n, open, ev) => n + " markets · " + open + " open · " + ev + " evidence open",
-      noMarkets: "No markets match. Adjust the category, filter or search.",
-      open: "Open", unknownStatus: "Unknown", untitled: "(Untitled market)",
-      yesProb: "YES probability", deadline: "Deadline: ", evidenceDeadline: "Evidence deadline: ", evidenceState: "Evidence: ",
-      evidenceOpen: "open", evidenceClosed: "closed",
+      noMarkets: "No markets match.", loadingMarkets: "Loading live markets…", failed: "Failed to load live data. Please refresh.",
+      unknown: "Unknown", untitled: "(Untitled market)",
+      yesProb: "YES probability", deadline: "Deadline", evidenceDeadline: "Evidence deadline", evidenceOpen: "Evidence open", evidenceClosed: "Evidence closed",
       pool: "Prize pool (raw units)", remaining: "Remaining", openMarket: "Open market ↗",
-      remainingIn: (s) => "in about " + s, overdue: (s) => "ended about " + s + " ago",
+      inAbout: (s) => "in about " + s, endedAbout: (s) => "ended about " + s + " ago",
       minutes: " min", hours: " h", days: " d",
-      evidenceTitle: "Evidence status",
-      evidenceDesc: "Derived from live market data (follows the category filter): evidence availability, evidence deadline and remaining judgement pool.",
-      thQuestion: "Market question", thCategory: "Category", thYes: "YES probability", thEvidence: "Evidence",
-      thEvidenceDeadline: "Evidence deadline", thMarketDeadline: "Market deadline", thJudgementLeft: "Judgement pool left",
-      evidenceOpenBadge: "Evidence open", evidenceClosedBadge: "Evidence closed", noData: "No market data.",
-      workflowTitle: "Workflow", workflowDesc: "Seven steps from receiving a market question to submitting evidence and saving the receipt.",
-      workflow: [
-        { title: "Receive task", text: "Load live markets and pick those awaiting resolution or open for evidence." },
-        { title: "Parse question", text: "Extract resolution criteria, outcomes, deadline and key entities." },
-        { title: "Search evidence", text: "Collect candidate evidence from news, official notices and data platforms." },
-        { title: "Assess relevance", text: "Judge how directly each item bears on the resolution criteria." },
-        { title: "Verify credibility", text: "Cross-check source authority and consistency; assign confidence." },
-        { title: "Structured summary", text: "Compile conclusion, rationale and source links." },
-        { title: "Submit & receipt", text: "Submit before the evidence deadline, save the receipt, route low confidence to review." }
-      ],
-      note: "<strong>Data note:</strong> This page first tries <code>fetch(\"https://competition.delphi.fyi/markets.json\")</code> directly. The API sends no CORS headers, so browsers block the direct call and the page falls back to the same-origin snapshot <code>markets.json</code> (synced from the same API every 30 minutes by the <code>update-markets.yml</code> GitHub Actions workflow). Markets are filtered and grouped by the API <code>categoryLabel</code> / <code>category</code> fields. The pool API does not state a currency or decimals, so raw values (judgement + settlement) are shown without conversion. The page auto-refreshes every 60 seconds. Evidence conclusions are for reference only, not investment advice."
+      footer: 'Data: <a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a> (same-origin snapshot synced by Actions every 30 min when CORS blocks direct fetch) · Pools in raw API units · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
     }
   };
 
-  let lang = new URLSearchParams(location.search).get("lang")
-    || localStorage.getItem("delphi-dashboard-lang") || "zh";
+  let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("delphi-dashboard-lang") || "zh";
   if (!I18N[lang]) lang = "zh";
   const t = () => I18N[lang];
   const locale = () => lang === "zh" ? "zh-CN" : "en-US";
 
-  let markets = [];
-  let activeFilter = "all";
-  let activeCategory = "all";
-  let countdown = REFRESH_SECONDS;
-  let loading = false;
-  let loadState = "loading"; // loading | ok | error
-  let lastSource = "";
-  let lastError = "";
+  let markets = [], activeFilter = "all", activeCategory = "all";
+  let countdown = REFRESH_SECONDS, loading = false;
+  let loadState = "loading", lastSource = "", lastError = "", lastUpdated = null;
 
-  const $ = (sel) => document.querySelector(sel);
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-  const toNumber = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-  const fmtInt = (v) => Math.round(toNumber(v)).toLocaleString(locale());
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+  const fmtInt = (v) => Math.round(num(v)).toLocaleString(locale());
   const categoryOf = (m) => String(m?.categoryLabel || m?.category || "").trim() || "__uncategorized__";
-  const categoryLabel = (key) => key === "__uncategorized__" ? t().uncategorized : key;
+  const categoryName = (key) => key === "__uncategorized__" ? t().uncategorized : key;
   const yesProb = (m) => {
-    const raw = m?.odds?.Yes ?? m?.odds?.yes ?? m?.yesProbability ?? m?.probabilityYes;
-    const n = Number(raw);
-    if (!Number.isFinite(n)) return null;
-    return n > 1 ? n / 100 : n;
+    const n = Number(m?.odds?.Yes ?? m?.odds?.yes ?? m?.yesProbability);
+    return Number.isFinite(n) ? (n > 1 ? n / 100 : n) : null;
   };
-  const poolTotal = (m) => toNumber(m?.pots?.judgement) + toNumber(m?.pots?.settlement);
-  const poolRemaining = (m) => toNumber(m?.potsRemaining?.judgement) + toNumber(m?.potsRemaining?.settlement);
-  const deadlineOf = (m) => m?.closesAt || m?.deadline || m?.closeAt || "";
+  const poolTotal = (m) => num(m?.pots?.judgement) + num(m?.pots?.settlement);
+  const poolLeft = (m) => num(m?.potsRemaining?.judgement) + num(m?.potsRemaining?.settlement);
+  const deadlineOf = (m) => m?.closesAt || m?.deadline || "";
   const fmtDate = (iso) => {
-    if (!iso) return "—";
     const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString(locale(), { hour12: false });
+    return !iso || Number.isNaN(d.getTime()) ? "—" : d.toLocaleString(locale(), { hour12: false });
   };
   const relative = (iso) => {
     const time = new Date(iso).getTime();
     if (!Number.isFinite(time)) return "";
-    const diff = time - Date.now();
-    const mins = Math.round(Math.abs(diff) / 60000);
+    const diff = time - Date.now(), mins = Math.round(Math.abs(diff) / 60000);
     const text = mins < 60 ? mins + t().minutes : mins < 1440 ? Math.round(mins / 60) + t().hours : Math.round(mins / 1440) + t().days;
-    return diff >= 0 ? t().remainingIn(text) : t().overdue(text);
+    return diff >= 0 ? t().inAbout(text) : t().endedAbout(text);
   };
   const statusInfo = (m) => {
     const s = String(m?.status || "").toLowerCase();
     if (s === "open") return { cls: "open", label: t().open };
     if (s.includes("clos")) return { cls: "closed", label: m.status };
-    return { cls: "other", label: m?.status || t().unknownStatus };
+    return { cls: "other", label: m?.status || t().unknown };
   };
 
   function applyLanguage() {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     $("#lang-zh").classList.toggle("active", lang === "zh");
     $("#lang-en").classList.toggle("active", lang === "en");
-    $("#subtitle").textContent = t().subtitle;
-    $("#updated-label").textContent = t().updated;
-    $("#source-label").textContent = t().source;
-    $("#repo-label").textContent = t().repo;
-    $("#auto-refresh-label").textContent = t().autoRefresh(countdown);
     $("#refresh-btn").textContent = loading ? t().refreshing : t().refresh;
-    $("#markets-title").textContent = t().marketsTitle;
-    $("#markets-desc").textContent = t().marketsDesc;
-    const search = $("#market-search");
-    search.placeholder = t().searchPlaceholder;
-    search.setAttribute("aria-label", t().searchLabel);
-    const sort = $("#sort-select");
+    const search = $("#search");
+    search.placeholder = t().search;
+    search.setAttribute("aria-label", t().search);
+    const sort = $("#sort");
     sort.setAttribute("aria-label", t().sortLabel);
-    sort.options[0].textContent = t().sortDeadline;
-    sort.options[1].textContent = t().sortYesDesc;
-    sort.options[2].textContent = t().sortYesAsc;
-    sort.options[3].textContent = t().sortPool;
-    document.querySelector('[data-filter="all"]').textContent = t().filterAll;
-    document.querySelector('[data-filter="open"]').textContent = t().filterOpen;
-    document.querySelector('[data-filter="evidence"]').textContent = t().filterEvidence;
-    $("#evidence-title").textContent = t().evidenceTitle;
-    $("#evidence-desc").textContent = t().evidenceDesc;
-    $("#evidence-head").innerHTML = [t().thQuestion, t().thCategory, t().thYes, t().thEvidence,
-      t().thEvidenceDeadline, t().thMarketDeadline, t().thJudgementLeft]
-      .map((h) => "<th>" + esc(h) + "</th>").join("");
-    $("#workflow-title").textContent = t().workflowTitle;
-    $("#workflow-desc").textContent = t().workflowDesc;
-    $("#workflow").innerHTML = t().workflow.map((step, i) =>
-      '<div class="step"><div class="num">' + (i + 1) + "</div><h3>" + esc(step.title) +
-      "</h3><p>" + esc(step.text) + "</p></div>"
-    ).join("");
-    $("#data-note").innerHTML = t().note;
+    [t().sortDeadline, t().sortYesDesc, t().sortYesAsc, t().sortPool]
+      .forEach((label, i) => { sort.options[i].textContent = label; });
+    document.querySelector('[data-filter="all"]').textContent = t().all;
+    document.querySelector('[data-filter="open"]').textContent = t().open;
+    document.querySelector('[data-filter="evidence"]').textContent = t().evidence;
+    $("#footer").innerHTML = t().footer;
     renderStatus();
     if (markets.length) renderAll();
-    else if (loadState === "error") renderErrorState();
-    else $("#market-groups").innerHTML = '<div class="card empty">' + esc(t().loadingMarkets) + "</div>";
+    else $("#groups").innerHTML = '<div class="empty">' + esc(loadState === "error" ? t().failed : t().loadingMarkets) + "</div>";
   }
 
   function renderStatus() {
-    const el = $("#data-status");
-    if (loadState === "ok") el.textContent = t().connected(markets.length, lastSource === "direct" ? t().direct : t().snapshot);
-    else if (loadState === "error") el.textContent = t().loadFailed;
-    else el.textContent = t().loading;
-    $("#live-dot").classList.toggle("error", loadState === "error");
-    const banner = $("#error-banner");
-    if (loadState === "error") {
-      banner.textContent = t().loadError(lastError, markets.length > 0);
-      banner.classList.add("show");
-    } else banner.classList.remove("show");
-  }
-
-  function renderErrorState() {
-    $("#market-groups").innerHTML = '<div class="card empty">' + esc(t().failedCard) + "</div>";
-    $("#evidence-body").innerHTML = '<tr><td colspan="7">' + esc(t().failedRow) + "</td></tr>";
-    $("#category-bar").innerHTML = "";
+    $("#dot").classList.toggle("error", loadState === "error");
+    $("#status").textContent =
+      loadState === "ok" ? t().status(markets.length, lastSource === "direct" ? t().direct : t().snapshot,
+        lastUpdated ? lastUpdated.toLocaleTimeString(locale(), { hour12: false }) : "—", countdown)
+      : loadState === "error" ? t().loadFailed : t().loading;
+    const banner = $("#banner");
+    banner.textContent = loadState === "error" ? t().loadError(lastError, markets.length > 0) : "";
+    banner.classList.toggle("show", loadState === "error");
   }
 
   function renderStats() {
     const open = markets.filter((m) => String(m.status).toLowerCase() === "open").length;
-    const evidenceOpen = markets.filter((m) => m.evidenceOpen).length;
-    const totalPool = markets.reduce((sum, m) => sum + poolTotal(m), 0);
+    const ev = markets.filter((m) => m.evidenceOpen).length;
     const probs = markets.map(yesProb).filter((p) => p !== null);
-    const avgYes = probs.length ? probs.reduce((a, b) => a + b, 0) / probs.length : null;
+    const avg = probs.length ? probs.reduce((a, b) => a + b, 0) / probs.length : null;
     const stats = [
-      { label: t().statTotal, value: markets.length, hint: t().statTotalHint },
-      { label: t().statOpen, value: open + " / " + evidenceOpen, hint: t().statOpenHint },
-      { label: t().statPool, value: fmtInt(totalPool), hint: t().statPoolHint },
-      { label: t().statAvgYes, value: avgYes === null ? "—" : (avgYes * 100).toFixed(1) + "%", hint: t().statAvgYesHint }
+      [t().statTotal, markets.length],
+      [t().statOpen, open + " / " + ev],
+      [t().statPool, fmtInt(markets.reduce((s, m) => s + poolTotal(m), 0))],
+      [t().statAvgYes, avg === null ? "—" : (avg * 100).toFixed(1) + "%"]
     ];
-    $("#stats").innerHTML = stats.map((s) =>
-      '<div class="stat"><div class="label">' + esc(s.label) + '</div>' +
-      '<div class="value">' + esc(s.value) + '</div>' +
-      '<div class="hint">' + esc(s.hint) + "</div></div>"
+    $("#stats").innerHTML = stats.map(([label, value]) =>
+      '<div class="stat"><div class="label">' + esc(label) + '</div><div class="value">' + esc(value) + "</div></div>"
     ).join("");
   }
 
-  function categoryCounts() {
+  function renderCategoryBar() {
     const counts = new Map();
     for (const m of markets) counts.set(categoryOf(m), (counts.get(categoryOf(m)) || 0) + 1);
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }
-
-  function renderCategoryBar() {
-    const cats = categoryCounts();
-    if (activeCategory !== "all" && !cats.some(([key]) => key === activeCategory)) activeCategory = "all";
-    const chip = (key, label, count) =>
-      '<button type="button" class="cat-btn' + (activeCategory === key ? " active" : "") +
-      '" data-category="' + esc(key) + '">' + esc(label) +
-      '<span class="count">' + count + "</span></button>";
-    $("#category-bar").innerHTML = '<span class="bar-label">' + esc(t().categoryLabel) + "</span>" +
-      chip("all", t().allCategories, markets.length) +
-      cats.map(([key, count]) => chip(key, categoryLabel(key), count)).join("");
-    document.querySelectorAll("[data-category]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeCategory = btn.dataset.category;
-        renderCategoryBar();
-        renderMarkets();
-        renderEvidence();
-      });
-    });
+    const cats = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    if (activeCategory !== "all" && !counts.has(activeCategory)) activeCategory = "all";
+    const chip = (key, label, n) =>
+      '<button type="button" class="cat' + (activeCategory === key ? " active" : "") +
+      '" data-category="' + esc(key) + '">' + esc(label) + '<span class="n">' + n + "</span></button>";
+    $("#category-bar").innerHTML = chip("all", t().allCategories, markets.length) +
+      cats.map(([key, n]) => chip(key, categoryName(key), n)).join("");
+    document.querySelectorAll("[data-category]").forEach((btn) =>
+      btn.addEventListener("click", () => { activeCategory = btn.dataset.category; renderCategoryBar(); renderMarkets(); }));
   }
 
   function visibleMarkets() {
-    const keyword = $("#market-search").value.trim().toLowerCase();
-    const sort = $("#sort-select").value;
+    const keyword = $("#search").value.trim().toLowerCase();
+    const sort = $("#sort").value;
     const list = markets.filter((m) => {
       if (activeCategory !== "all" && categoryOf(m) !== activeCategory) return false;
       if (activeFilter === "open" && String(m.status).toLowerCase() !== "open") return false;
       if (activeFilter === "evidence" && !m.evidenceOpen) return false;
-      if (!keyword) return true;
-      return [m.question, m.categoryLabel, m.category, m.address].join(" ").toLowerCase().includes(keyword);
+      return !keyword || [m.question, m.categoryLabel, m.category, m.address].join(" ").toLowerCase().includes(keyword);
     });
     if (sort === "yes-desc") list.sort((a, b) => (yesProb(b) ?? -1) - (yesProb(a) ?? -1));
     else if (sort === "yes-asc") list.sort((a, b) => (yesProb(a) ?? 2) - (yesProb(b) ?? 2));
@@ -437,81 +277,55 @@
     return list;
   }
 
-  function marketCard(m) {
-    const p = yesProb(m);
-    const pct = p === null ? null : p * 100;
-    const st = statusInfo(m);
+  function card(m) {
+    const p = yesProb(m), pct = p === null ? null : p * 100, st = statusInfo(m);
     const title = esc(m.question || m.title || t().untitled);
-    const questionHtml = m.delphiUrl
+    const linked = m.delphiUrl
       ? '<a href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + title + "</a>" : title;
     return '<article class="card">' +
-      '<div class="card-top"><div><div class="market-id">' + esc(categoryLabel(categoryOf(m))) +
-        (m.address ? " · " + esc(m.address) : "") + "</div><h3>" + questionHtml + "</h3></div>" +
-      '<span class="badge ' + st.cls + '">' + esc(st.label) + "</span></div>" +
-      '<div class="yes-row"><span class="yes-label">' + esc(t().yesProb) + "</span>" +
-        '<span class="yes-value">' + (pct === null ? "—" : pct.toFixed(1) + "%") + "</span></div>" +
-      '<div class="progress"><span style="width:' + (pct === null ? 0 : Math.min(100, Math.max(0, pct))) + '%"></span></div>' +
-      '<div class="progress-label"><span>YES ' + (pct === null ? "—" : pct.toFixed(1) + "%") + "</span>" +
-        "<span>NO " + (pct === null ? "—" : (100 - pct).toFixed(1) + "%") + "</span></div>" +
-      '<div class="meta">' + esc(t().deadline) + "<strong>" + esc(fmtDate(deadlineOf(m))) + "</strong>（" + esc(relative(deadlineOf(m))) + "）<br />" +
-        esc(t().evidenceDeadline) + esc(fmtDate(m.evidenceCutoffAt)) + " · " + esc(t().evidenceState) +
-        (m.evidenceOpen ? t().evidenceOpen : t().evidenceClosed) + "</div>" +
-      '<div class="pool"><div class="meta">' + esc(t().pool) + "</div>" +
-        '<div class="pool-total">' + fmtInt(poolTotal(m)) + "</div>" +
-        '<div class="meta">judgement ' + fmtInt(m?.pots?.judgement) + " · settlement " + fmtInt(m?.pots?.settlement) +
-        "<br />" + esc(t().remaining) + " " + fmtInt(poolRemaining(m)) + "（judgement " + fmtInt(m?.potsRemaining?.judgement) +
-        " · settlement " + fmtInt(m?.potsRemaining?.settlement) + "）</div></div>" +
-      (m.delphiUrl ? '<div class="card-actions"><a class="open-market-btn" href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t().openMarket) + '</a></div>' : '') + "</article>";
+      '<div class="card-top"><div><div class="cat-label">' + esc(categoryName(categoryOf(m))) + "</div>" +
+      "<h3>" + linked + '</h3></div><span class="badge ' + st.cls + '">' + esc(st.label) + "</span></div>" +
+      '<div class="yes-row"><span class="yes-label">' + esc(t().yesProb) + '</span>' +
+      '<span class="yes-value">' + (pct === null ? "—" : pct.toFixed(1) + "%") + "</span></div>" +
+      '<div class="bar"><span style="width:' + (pct === null ? 0 : Math.min(100, Math.max(0, pct))) + '%"></span></div>' +
+      '<div class="meta">' + esc(t().deadline) + " <strong>" + esc(fmtDate(deadlineOf(m))) + "</strong> · " + esc(relative(deadlineOf(m))) +
+      "<br>" + esc(t().evidenceDeadline) + " " + esc(fmtDate(m.evidenceCutoffAt)) + " · " +
+      (m.evidenceOpen ? t().evidenceOpen : t().evidenceClosed) + "</div>" +
+      '<div class="card-foot"><div><div class="pool-label">' + esc(t().pool) + " · " + esc(t().remaining) + " " + fmtInt(poolLeft(m)) + "</div>" +
+      '<div class="pool-value">' + fmtInt(poolTotal(m)) + "</div></div>" +
+      (m.delphiUrl ? '<a class="open-btn" href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t().openMarket) + "</a>" : "") +
+      "</div></article>";
   }
 
   function renderMarkets() {
     const list = visibleMarkets();
-    if (!list.length) {
-      $("#market-groups").innerHTML = '<div class="card empty">' + esc(t().noMarkets) + "</div>";
-      return;
-    }
+    if (!list.length) { $("#groups").innerHTML = '<div class="empty">' + esc(t().noMarkets) + "</div>"; return; }
     const groups = new Map();
     for (const m of list) {
       const key = categoryOf(m);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(m);
     }
-    const ordered = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
-    $("#market-groups").innerHTML = ordered.map(([key, items]) => {
-      const open = items.filter((m) => String(m.status).toLowerCase() === "open").length;
-      const ev = items.filter((m) => m.evidenceOpen).length;
-      return '<div class="category-group" data-group="' + esc(key) + '">' +
-        '<div class="group-head"><h3>' + esc(categoryLabel(key)) + "</h3>" +
-        '<span class="group-meta">' + esc(t().groupMeta(items.length, open, ev)) + "</span></div>" +
-        '<div class="grid">' + items.map(marketCard).join("") + "</div></div>";
-    }).join("");
+    $("#groups").innerHTML = [...groups.entries()]
+      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+      .map(([key, items]) => {
+        const open = items.filter((m) => String(m.status).toLowerCase() === "open").length;
+        const ev = items.filter((m) => m.evidenceOpen).length;
+        return '<section class="group"><div class="group-head"><h2>' + esc(categoryName(key)) + "</h2>" +
+          "<span>" + esc(t().groupMeta(items.length, open, ev)) + '</span></div>' +
+          '<div class="grid">' + items.map(card).join("") + "</div></section>";
+      }).join("");
   }
 
-  function renderEvidence() {
-    const list = visibleMarkets().sort((a, b) =>
-      new Date(a.evidenceCutoffAt || 8640000000000000) - new Date(b.evidenceCutoffAt || 8640000000000000));
-    $("#evidence-body").innerHTML = list.length ? list.map((m) => {
-      const p = yesProb(m);
-      return "<tr><td>" + esc(m.question || "—") + "</td>" +
-        "<td>" + esc(categoryLabel(categoryOf(m))) + "</td>" +
-        "<td><strong>" + (p === null ? "—" : (p * 100).toFixed(1) + "%") + "</strong></td>" +
-        '<td><span class="badge ' + (m.evidenceOpen ? "accepted" : "pending") + '">' +
-          (m.evidenceOpen ? t().evidenceOpenBadge : t().evidenceClosedBadge) + "</span></td>" +
-        "<td>" + esc(fmtDate(m.evidenceCutoffAt)) + "</td>" +
-        "<td>" + esc(fmtDate(deadlineOf(m))) + "</td>" +
-        '<td class="mono">' + fmtInt(m?.potsRemaining?.judgement) + "</td></tr>";
-    }).join("") : '<tr><td colspan="7">' + esc(t().noData) + "</td></tr>";
-  }
-
-  function renderAll() { renderStats(); renderCategoryBar(); renderMarkets(); renderEvidence(); }
+  function renderAll() { renderStats(); renderCategoryBar(); renderMarkets(); }
 
   async function fetchMarkets(url) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(url, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const data = await response.json();
+      const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
       const list = Array.isArray(data) ? data : (data.markets || data.data || []);
       if (!Array.isArray(list) || !list.length) throw new Error("empty markets data");
       return list;
@@ -522,52 +336,38 @@
     if (loading) return;
     loading = true;
     const btn = $("#refresh-btn");
-    btn.disabled = true;
-    btn.textContent = t().refreshing;
+    btn.disabled = true; btn.textContent = t().refreshing;
     try {
-      try {
-        markets = await fetchMarkets(DATA_URL);
-        lastSource = "direct";
-      } catch (directErr) {
-        markets = await fetchMarkets(FALLBACK_URL);
-        lastSource = "snapshot";
-      }
-      loadState = "ok";
+      try { markets = await fetchMarkets(DATA_URL); lastSource = "direct"; }
+      catch (e) { markets = await fetchMarkets(FALLBACK_URL); lastSource = "snapshot"; }
+      loadState = "ok"; lastUpdated = new Date();
       renderAll();
-      $("#updated-at").textContent = new Date().toLocaleString(locale(), { hour12: false });
     } catch (err) {
-      loadState = "error";
-      lastError = err?.message || String(err);
-      if (!markets.length) renderErrorState();
+      loadState = "error"; lastError = err?.message || String(err);
+      if (!markets.length) $("#groups").innerHTML = '<div class="empty">' + esc(t().failed) + "</div>";
     } finally {
-      loading = false;
-      btn.disabled = false;
-      btn.textContent = t().refresh;
-      countdown = REFRESH_SECONDS;
-      $("#auto-refresh-label").textContent = t().autoRefresh(countdown);
-      renderStatus();
+      loading = false; btn.disabled = false; btn.textContent = t().refresh;
+      countdown = REFRESH_SECONDS; renderStatus();
     }
   }
 
   function setLanguage(next) {
-    if (!I18N[next] || next === lang) { applyLanguage(); return; }
+    if (!I18N[next]) return;
     lang = next;
     localStorage.setItem("delphi-dashboard-lang", lang);
     applyLanguage();
   }
   $("#lang-zh").addEventListener("click", () => setLanguage("zh"));
   $("#lang-en").addEventListener("click", () => setLanguage("en"));
-  document.querySelectorAll("[data-filter]").forEach((btn) => {
+  document.querySelectorAll("[data-filter]").forEach((btn) =>
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       activeFilter = btn.dataset.filter;
       renderMarkets();
-      renderEvidence();
-    });
-  });
-  $("#market-search").addEventListener("input", () => { renderMarkets(); renderEvidence(); });
-  $("#sort-select").addEventListener("change", renderMarkets);
+    }));
+  $("#search").addEventListener("input", renderMarkets);
+  $("#sort").addEventListener("change", renderMarkets);
   $("#refresh-btn").addEventListener("click", loadMarkets);
 
   applyLanguage();
@@ -575,8 +375,7 @@
   setInterval(() => {
     if (document.hidden || loading) return;
     countdown -= 1;
-    if (countdown <= 0) { loadMarkets(); return; }
-    $("#auto-refresh-label").textContent = t().autoRefresh(countdown);
+    if (countdown <= 0) loadMarkets(); else renderStatus();
   }, 1000);
 </script>
 </body>
