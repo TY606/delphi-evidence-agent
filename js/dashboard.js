@@ -493,8 +493,6 @@ function chartLabelClick(label) { window.__chartReady = true;
   if (/证据开放|Evidence open/.test(label)) { document.querySelector('[data-filter="evidence"]')?.click(); scrollToGroups(); return; }
   if (label === "YES" || label === "NO") { const s = document.querySelector("#sort"); if (s) { s.value = label === "YES" ? "yes-desc" : "yes-asc"; s.dispatchEvent(new Event("change", { bubbles: true })); } scrollToGroups(); return; }
   if (openMarketByTitle(label)) return; scrollToGroups(); }
-  scrollToGroups();
-}
 document.addEventListener("click", (event) => {
   const side = event.target.closest(".side-cat");
   if (side) { event.preventDefault(); chartLabelClick(side.querySelector("span")?.textContent.trim()); return; }
