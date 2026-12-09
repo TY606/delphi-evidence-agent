@@ -1,12 +1,12 @@
 # 定时从 Delphi Competition 拉取真实市场数据并提交为 data/markets.json。
 # 原因：competition.delphi.fyi 未返回跨域（CORS）响应头，GitHub Pages 上的
 # dashboard.html 无法直接 fetch 该接口；dashboard 会先尝试直连接口，
-# 失败时回退到同源的 data/markets.json 快照（由本工作流每 30 分钟更新）。
+# 失败时回退到同源的 data/markets.json 快照（由本工作流每 5 分钟更新）。
 name: Update Delphi markets data
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,10 @@ jobs:
           assert isinstance(markets, list) and markets, "markets data is empty"
           assert all(isinstance(m, dict) and m.get("question") for m in markets), "invalid market entry"
           print(f"Fetched {len(markets)} markets")
+          import datetime
+          markets_list = data if isinstance(data, list) else data.get("markets", [])
+          with open("data/markets.json.tmp", "w", encoding="utf-8") as out:
+              json.dump({"generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "markets": markets_list}, out, ensure_ascii=False)
           PY
           mv data/markets.json.tmp data/markets.json
 
