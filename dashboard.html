@@ -10,6 +10,7 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(800px 420px at 90% -10%,rgba(109,124,255,.30),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
   a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+  button{font-family:inherit}
   .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 40px}
   header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:6px}
   h1{margin:0;font-size:clamp(22px,3.4vw,32px)}
@@ -59,15 +60,48 @@
   .yes-value{font-size:26px;font-weight:800;color:var(--teal)}
   .bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
   .bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .5s ease}
+  .spark-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11.5px}
+  .spark-row svg{flex:1;height:30px;min-width:90px}
   .meta{color:var(--muted);font-size:12.5px;line-height:1.75}
   .meta strong{color:var(--text)}
-  .card-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-top:1px dashed var(--border);padding-top:12px}
+  .card-foot{margin-top:auto;border-top:1px dashed var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+  .pool-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .pool-label{color:var(--muted);font-size:11.5px}
   .pool-value{font-size:18px;font-weight:800}
-  .open-btn{flex:none;background:var(--accent);color:#fff;border-radius:999px;padding:8px 15px;font-size:13px;font-weight:700}
-  .open-btn:hover{background:var(--teal);color:#08101f;text-decoration:none}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:12.5px;font-weight:700}
+  .btn:hover{border-color:var(--accent)}
+  .btn.fav.active{color:var(--amber);border-color:rgba(251,191,36,.6);background:rgba(251,191,36,.12)}
+  .open-btn{background:var(--accent);border-color:var(--accent);color:#fff}
+  .open-btn:hover{background:var(--teal);border-color:var(--teal);color:#08101f;text-decoration:none}
   .empty{color:var(--muted);padding:28px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
   footer{margin-top:30px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.9}
+  .overlay{position:fixed;inset:0;background:rgba(4,7,18,.72);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:28px 16px;z-index:20}
+  .overlay.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;max-width:760px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .modal-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+  .modal h2{margin:4px 0 0;font-size:21px;line-height:1.45}
+  .close-btn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:17px}
+  .detail-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:18px 0}
+  .detail{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+  .detail .k{color:var(--muted);font-size:11.5px;margin-bottom:4px}
+  .detail .v{font-weight:700;word-break:break-word;line-height:1.55}
+  .modal h3{margin:22px 0 10px;font-size:16px}
+  .chart-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .chart-box svg{width:100%;height:150px;display:block}
+  .chart-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:8px;flex-wrap:wrap;gap:8px}
+  .form-grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  .form-grid .full{grid-column:1/-1}
+  label.field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12.5px;font-weight:700}
+  .field input,.field select,.field textarea{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none;font-size:14px;font-family:inherit}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+  .form-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .submit-btn{background:var(--teal);border:1px solid var(--teal);color:#08101f;border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:800;font-size:13.5px}
+  .result{display:none;margin-top:14px}
+  .result.show{display:block}
+  .result textarea{width:100%;min-height:150px;background:#0b1020;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  .hint{color:var(--muted);font-size:12.5px;line-height:1.7}
+  @media(max-width:640px){.form-grid{grid-template-columns:1fr}.modal{padding:18px}}
 </style>
 </head>
 <body>
@@ -83,9 +117,7 @@
     </div>
   </header>
   <p class="status-line"><span class="dot" id="dot"></span><span id="status"></span></p>
-
   <div class="stats" id="stats"></div>
-
   <div class="controls">
     <div class="toolbar">
       <input type="search" id="search" />
@@ -98,14 +130,17 @@
       <button class="chip active" data-filter="all" type="button"></button>
       <button class="chip" data-filter="open" type="button"></button>
       <button class="chip" data-filter="evidence" type="button"></button>
+      <button class="chip" data-filter="favorites" type="button"></button>
     </div>
     <div class="category-bar" id="category-bar"></div>
   </div>
-
   <div class="banner" id="banner" role="alert"></div>
   <main id="groups"></main>
-
   <footer id="footer"></footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modal"></div>
 </div>
 
 <script>
@@ -113,48 +148,81 @@
   const DATA_URL = "https://competition.delphi.fyi/markets.json";
   const FALLBACK_URL = "markets.json";
   const REFRESH_SECONDS = 60;
+  const FAV_KEY = "delphi-dashboard-favorites";
+  const HISTORY_KEY = "delphi-dashboard-probability-history";
+  const SUBMISSIONS_KEY = "delphi-dashboard-evidence-submissions";
 
   const I18N = {
     zh: {
-      refresh: "立即刷新", refreshing: "刷新中…",
-      loading: "正在加载真实数据…",
+      refresh: "立即刷新", refreshing: "刷新中…", loading: "正在加载真实数据…",
       status: (n, src, time, s) => n + " 个市场 · " + src + " · 更新于 " + time + " · " + s + " 秒后自动刷新",
-      direct: "接口直连", snapshot: "同源快照",
-      loadFailed: "数据加载失败",
+      direct: "接口直连", snapshot: "同源快照", loadFailed: "数据加载失败",
       loadError: (msg, keep) => "无法加载真实市场数据（" + msg + "）。" + (keep ? "已保留上次数据，将自动重试。" : "请点击「立即刷新」重试。"),
       statTotal: "市场总数", statOpen: "进行中 / 证据开放", statPool: "奖池合计（原始单位）", statAvgYes: "平均 YES 概率",
       search: "搜索问题 / 分类 / 地址", sortLabel: "排序方式",
       sortDeadline: "截止时间（近→远）", sortYesDesc: "YES 概率（高→低）", sortYesAsc: "YES 概率（低→高）", sortPool: "奖池（高→低）",
-      all: "全部", open: "进行中", evidence: "证据开放",
+      all: "全部", open: "进行中", evidence: "证据开放", favorites: (n) => "★ 收藏 " + n,
       allCategories: "全部分类", uncategorized: "未分类",
       groupMeta: (n, open, ev) => n + " 个市场 · " + open + " 进行中 · " + ev + " 证据开放",
-      noMarkets: "没有符合条件的市场。", loadingMarkets: "正在加载真实市场…", failed: "真实数据加载失败，请稍后刷新。",
+      noMarkets: "没有符合条件的市场。", noFavorites: "还没有收藏的市场，点击卡片上的 ☆ 收藏关注。",
+      loadingMarkets: "正在加载真实市场…", failed: "真实数据加载失败，请稍后刷新。",
       unknown: "未知状态", untitled: "（无标题市场）",
       yesProb: "YES 概率", deadline: "截止", evidenceDeadline: "证据截止", evidenceOpen: "证据开放", evidenceClosed: "证据未开放",
       pool: "奖池（原始单位）", remaining: "剩余", openMarket: "Open market ↗",
+      details: "详情", submitEvidence: "提交证据", favorite: "收藏", favorited: "已收藏",
       inAbout: (s) => "还剩约 " + s, endedAbout: (s) => "已截止约 " + s,
       minutes: " 分钟", hours: " 小时", days: " 天",
+      curve: "概率变化曲线", curveCollecting: "正在积累本地记录，每次刷新记录一个点",
+      curvePoints: (n) => "本地记录 " + n + " 个点",
+      changeSince: (v) => "较首次记录 " + v,
+      detailCategory: "分类", detailStatus: "状态", detailYesNo: "YES / NO 概率",
+      detailDeadline: "市场截止", detailEvidenceDeadline: "证据截止", detailEvidence: "证据状态",
+      detailPool: "奖池合计", detailPoolLeft: "奖池剩余", detailJudgement: "judgement 奖池 / 剩余",
+      detailSettlement: "settlement 奖池 / 剩余", detailAddress: "市场地址", detailListed: "上架时间",
+      detailCriteria: "结算标准", detailSources: "数据来源", close: "关闭",
+      evidenceTitle: "证据提交入口",
+      evidenceHint: "填写后生成结构化证据包并保存在本地；正式提交请打开 Delphi 市场页完成。",
+      conclusion: "结论", summary: "证据摘要", summaryPlaceholder: "简要说明证据为何支持该结论",
+      sourceUrl: "来源链接", sourceName: "来源名称", confidence: "置信度 0-1",
+      generate: "生成证据包", copyJson: "复制 JSON", copied: "已复制",
+      savedLocal: "证据包已生成并保存在本地提交记录中。",
+      invalidUrl: "请输入有效的来源链接（http/https）。", requiredSummary: "请填写证据摘要。",
       footer: '数据：<a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a>（无 CORS 头时使用 Actions 每 30 分钟同步的同源快照）· 奖池为接口原始单位 · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
     },
     en: {
-      refresh: "Refresh now", refreshing: "Refreshing…",
-      loading: "Loading live data…",
+      refresh: "Refresh now", refreshing: "Refreshing…", loading: "Loading live data…",
       status: (n, src, time, s) => n + " markets · " + src + " · updated " + time + " · auto-refresh in " + s + "s",
-      direct: "direct API", snapshot: "same-origin snapshot",
-      loadFailed: "Failed to load data",
+      direct: "direct API", snapshot: "same-origin snapshot", loadFailed: "Failed to load data",
       loadError: (msg, keep) => "Could not load live market data (" + msg + "). " + (keep ? "Showing last data; will retry." : "Click Refresh now to retry."),
       statTotal: "Total markets", statOpen: "Open / evidence open", statPool: "Total pool (raw units)", statAvgYes: "Average YES probability",
       search: "Search question / category / address", sortLabel: "Sort by",
       sortDeadline: "Deadline (soonest)", sortYesDesc: "YES probability (high→low)", sortYesAsc: "YES probability (low→high)", sortPool: "Prize pool (high→low)",
-      all: "All", open: "Open", evidence: "Evidence open",
+      all: "All", open: "Open", evidence: "Evidence open", favorites: (n) => "★ Favorites " + n,
       allCategories: "All categories", uncategorized: "Uncategorized",
       groupMeta: (n, open, ev) => n + " markets · " + open + " open · " + ev + " evidence open",
-      noMarkets: "No markets match.", loadingMarkets: "Loading live markets…", failed: "Failed to load live data. Please refresh.",
+      noMarkets: "No markets match.", noFavorites: "No favorites yet. Tap ☆ on a card to watch a market.",
+      loadingMarkets: "Loading live markets…", failed: "Failed to load live data. Please refresh.",
       unknown: "Unknown", untitled: "(Untitled market)",
       yesProb: "YES probability", deadline: "Deadline", evidenceDeadline: "Evidence deadline", evidenceOpen: "Evidence open", evidenceClosed: "Evidence closed",
       pool: "Prize pool (raw units)", remaining: "Remaining", openMarket: "Open market ↗",
+      details: "Details", submitEvidence: "Submit evidence", favorite: "Watch", favorited: "Watching",
       inAbout: (s) => "in about " + s, endedAbout: (s) => "ended about " + s + " ago",
       minutes: " min", hours: " h", days: " d",
+      curve: "Probability curve", curveCollecting: "Collecting local points, one per refresh",
+      curvePoints: (n) => n + " local points",
+      changeSince: (v) => v + " since first record",
+      detailCategory: "Category", detailStatus: "Status", detailYesNo: "YES / NO probability",
+      detailDeadline: "Market deadline", detailEvidenceDeadline: "Evidence deadline", detailEvidence: "Evidence",
+      detailPool: "Total pool", detailPoolLeft: "Pool remaining", detailJudgement: "Judgement pool / left",
+      detailSettlement: "Settlement pool / left", detailAddress: "Market address", detailListed: "Listed at",
+      detailCriteria: "Resolution criteria", detailSources: "Data sources", close: "Close",
+      evidenceTitle: "Submit evidence",
+      evidenceHint: "Generates a structured evidence package saved locally; complete the official submission on the Delphi market page.",
+      conclusion: "Conclusion", summary: "Evidence summary", summaryPlaceholder: "Why this evidence supports the conclusion",
+      sourceUrl: "Source URL", sourceName: "Source name", confidence: "Confidence 0-1",
+      generate: "Generate package", copyJson: "Copy JSON", copied: "Copied",
+      savedLocal: "Evidence package generated and saved to local submission records.",
+      invalidUrl: "Enter a valid source URL (http/https).", requiredSummary: "Enter an evidence summary.",
       footer: 'Data: <a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a> (same-origin snapshot synced by Actions every 30 min when CORS blocks direct fetch) · Pools in raw API units · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
     }
   };
@@ -167,11 +235,19 @@
   let markets = [], activeFilter = "all", activeCategory = "all";
   let countdown = REFRESH_SECONDS, loading = false;
   let loadState = "loading", lastSource = "", lastError = "", lastUpdated = null;
+  let modalKey = null, modalFocusEvidence = false;
+
+  const loadJSON = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  };
+  let favorites = new Set(loadJSON(FAV_KEY, []));
+  let history = loadJSON(HISTORY_KEY, {});
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
   const fmtInt = (v) => Math.round(num(v)).toLocaleString(locale());
+  const marketKey = (m) => String(m?.address || m?.delphiUrl || m?.question || "");
   const categoryOf = (m) => String(m?.categoryLabel || m?.category || "").trim() || "__uncategorized__";
   const categoryName = (key) => key === "__uncategorized__" ? t().uncategorized : key;
   const yesProb = (m) => {
@@ -199,6 +275,42 @@
     return { cls: "other", label: m?.status || t().unknown };
   };
 
+  function recordHistory() {
+    const now = Date.now();
+    for (const m of markets) {
+      const p = yesProb(m), key = marketKey(m);
+      if (p === null || !key) continue;
+      const points = Array.isArray(history[key]) ? history[key] : [];
+      const last = points[points.length - 1];
+      if (!last || now - last[0] >= 50000 || Math.abs(last[1] - p) > 0.000001) points.push([now, p]);
+      history[key] = points.slice(-240);
+    }
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch {}
+  }
+
+  function sparkline(key, width, height) {
+    const points = Array.isArray(history[key]) ? history[key] : [];
+    if (!points.length) return "";
+    const values = points.map((p) => p[1]);
+    let min = Math.min(...values), max = Math.max(...values);
+    if (max - min < 0.02) { min = Math.max(0, min - 0.01); max = Math.min(1, max + 0.01); }
+    const x = (i) => points.length === 1 ? width / 2 : 4 + (i / (points.length - 1)) * (width - 8);
+    const y = (v) => 4 + (1 - (v - min) / (max - min)) * (height - 8);
+    const line = points.map((p, i) => x(i).toFixed(1) + "," + y(p[1]).toFixed(1)).join(" ");
+    const last = points[points.length - 1];
+    return '<svg viewBox="0 0 ' + width + " " + height + '" preserveAspectRatio="none" aria-hidden="true">' +
+      (points.length > 1 ? '<polyline points="' + line + '" fill="none" stroke="#38e1c6" stroke-width="2" />' : "") +
+      '<circle cx="' + x(points.length - 1) + '" cy="' + y(last[1]) + '" r="3" fill="#38e1c6" /></svg>';
+  }
+
+  function curveMeta(key) {
+    const points = Array.isArray(history[key]) ? history[key] : [];
+    if (points.length < 2) return t().curveCollecting;
+    const change = (points[points.length - 1][1] - points[0][1]) * 100;
+    const sign = change > 0 ? "+" : "";
+    return t().curvePoints(points.length) + " · " + t().changeSince(sign + change.toFixed(1) + "%");
+  }
+
   function applyLanguage() {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     $("#lang-zh").classList.toggle("active", lang === "zh");
@@ -214,10 +326,12 @@
     document.querySelector('[data-filter="all"]').textContent = t().all;
     document.querySelector('[data-filter="open"]').textContent = t().open;
     document.querySelector('[data-filter="evidence"]').textContent = t().evidence;
+    document.querySelector('[data-filter="favorites"]').textContent = t().favorites(favorites.size);
     $("#footer").innerHTML = t().footer;
     renderStatus();
     if (markets.length) renderAll();
     else $("#groups").innerHTML = '<div class="empty">' + esc(loadState === "error" ? t().failed : t().loadingMarkets) + "</div>";
+    if (modalKey) renderModal(false);
   }
 
   function renderStatus() {
@@ -268,6 +382,7 @@
       if (activeCategory !== "all" && categoryOf(m) !== activeCategory) return false;
       if (activeFilter === "open" && String(m.status).toLowerCase() !== "open") return false;
       if (activeFilter === "evidence" && !m.evidenceOpen) return false;
+      if (activeFilter === "favorites" && !favorites.has(marketKey(m))) return false;
       return !keyword || [m.question, m.categoryLabel, m.category, m.address].join(" ").toLowerCase().includes(keyword);
     });
     if (sort === "yes-desc") list.sort((a, b) => (yesProb(b) ?? -1) - (yesProb(a) ?? -1));
@@ -278,7 +393,8 @@
   }
 
   function card(m) {
-    const p = yesProb(m), pct = p === null ? null : p * 100, st = statusInfo(m);
+    const key = marketKey(m), p = yesProb(m), pct = p === null ? null : p * 100, st = statusInfo(m);
+    const fav = favorites.has(key);
     const title = esc(m.question || m.title || t().untitled);
     const linked = m.delphiUrl
       ? '<a href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + title + "</a>" : title;
@@ -288,18 +404,26 @@
       '<div class="yes-row"><span class="yes-label">' + esc(t().yesProb) + '</span>' +
       '<span class="yes-value">' + (pct === null ? "—" : pct.toFixed(1) + "%") + "</span></div>" +
       '<div class="bar"><span style="width:' + (pct === null ? 0 : Math.min(100, Math.max(0, pct))) + '%"></span></div>' +
+      '<div class="spark-row">' + sparkline(key, 160, 30) + "<span>" + esc(curveMeta(key)) + "</span></div>" +
       '<div class="meta">' + esc(t().deadline) + " <strong>" + esc(fmtDate(deadlineOf(m))) + "</strong> · " + esc(relative(deadlineOf(m))) +
       "<br>" + esc(t().evidenceDeadline) + " " + esc(fmtDate(m.evidenceCutoffAt)) + " · " +
       (m.evidenceOpen ? t().evidenceOpen : t().evidenceClosed) + "</div>" +
-      '<div class="card-foot"><div><div class="pool-label">' + esc(t().pool) + " · " + esc(t().remaining) + " " + fmtInt(poolLeft(m)) + "</div>" +
-      '<div class="pool-value">' + fmtInt(poolTotal(m)) + "</div></div>" +
-      (m.delphiUrl ? '<a class="open-btn" href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t().openMarket) + "</a>" : "") +
-      "</div></article>";
+      '<div class="card-foot"><div class="pool-row"><div><div class="pool-label">' + esc(t().pool) + " · " + esc(t().remaining) + " " + fmtInt(poolLeft(m)) + "</div>" +
+      '<div class="pool-value">' + fmtInt(poolTotal(m)) + "</div></div></div>" +
+      '<div class="actions">' +
+      '<button type="button" class="btn fav' + (fav ? " active" : "") + '" data-action="fav" data-key="' + esc(key) + '">' + (fav ? "★ " : "☆ ") + esc(fav ? t().favorited : t().favorite) + "</button>" +
+      '<button type="button" class="btn" data-action="detail" data-key="' + esc(key) + '">' + esc(t().details) + "</button>" +
+      '<button type="button" class="btn" data-action="evidence" data-key="' + esc(key) + '">' + esc(t().submitEvidence) + "</button>" +
+      (m.delphiUrl ? '<a class="btn open-btn" href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t().openMarket) + "</a>" : "") +
+      "</div></div></article>";
   }
 
   function renderMarkets() {
     const list = visibleMarkets();
-    if (!list.length) { $("#groups").innerHTML = '<div class="empty">' + esc(t().noMarkets) + "</div>"; return; }
+    if (!list.length) {
+      $("#groups").innerHTML = '<div class="empty">' + esc(activeFilter === "favorites" ? t().noFavorites : t().noMarkets) + "</div>";
+      return;
+    }
     const groups = new Map();
     for (const m of list) {
       const key = categoryOf(m);
@@ -315,6 +439,128 @@
           "<span>" + esc(t().groupMeta(items.length, open, ev)) + '</span></div>' +
           '<div class="grid">' + items.map(card).join("") + "</div></section>";
       }).join("");
+    document.querySelectorAll("[data-action]").forEach((btn) =>
+      btn.addEventListener("click", () => handleCardAction(btn.dataset.action, btn.dataset.key)));
+  }
+
+  function handleCardAction(action, key) {
+    if (action === "fav") {
+      if (favorites.has(key)) favorites.delete(key); else favorites.add(key);
+      try { localStorage.setItem(FAV_KEY, JSON.stringify([...favorites])); } catch {}
+      document.querySelector('[data-filter="favorites"]').textContent = t().favorites(favorites.size);
+      renderMarkets();
+      if (modalKey === key) renderModal(false);
+    } else if (action === "detail") openModal(key, false);
+    else if (action === "evidence") openModal(key, true);
+  }
+
+  function detailItem(label, value) {
+    return '<div class="detail"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value ?? "—") + "</div></div>";
+  }
+
+  function renderModal(focusEvidence) {
+    const m = markets.find((item) => marketKey(item) === modalKey);
+    if (!m) { closeModal(); return; }
+    const key = marketKey(m), p = yesProb(m), fav = favorites.has(key);
+    const criteria = m.resolutionCriteria || m.resolution_criteria || "";
+    const sources = Array.isArray(m.dataSources) ? m.dataSources.join(" · ") : (m.dataSources || "");
+    $("#modal").innerHTML =
+      '<div class="modal-head"><div><div class="cat-label">' + esc(categoryName(categoryOf(m))) + "</div>" +
+      "<h2>" + esc(m.question || t().untitled) + '</h2></div>' +
+      '<button type="button" class="close-btn" id="modal-close" aria-label="' + esc(t().close) + '">×</button></div>' +
+      '<div class="detail-grid">' +
+      detailItem(t().detailCategory, categoryName(categoryOf(m))) +
+      detailItem(t().detailStatus, statusInfo(m).label) +
+      detailItem(t().detailYesNo, p === null ? "—" : (p * 100).toFixed(1) + "% / " + ((1 - p) * 100).toFixed(1) + "%") +
+      detailItem(t().detailDeadline, fmtDate(deadlineOf(m)) + " · " + relative(deadlineOf(m))) +
+      detailItem(t().detailEvidenceDeadline, fmtDate(m.evidenceCutoffAt)) +
+      detailItem(t().detailEvidence, m.evidenceOpen ? t().evidenceOpen : t().evidenceClosed) +
+      detailItem(t().detailPool, fmtInt(poolTotal(m))) +
+      detailItem(t().detailPoolLeft, fmtInt(poolLeft(m))) +
+      detailItem(t().detailJudgement, fmtInt(m?.pots?.judgement) + " / " + fmtInt(m?.potsRemaining?.judgement)) +
+      detailItem(t().detailSettlement, fmtInt(m?.pots?.settlement) + " / " + fmtInt(m?.potsRemaining?.settlement)) +
+      detailItem(t().detailListed, fmtDate(m.listedAt)) +
+      detailItem(t().detailAddress, m.address || "—") +
+      (criteria ? detailItem(t().detailCriteria, criteria) : "") +
+      (sources ? detailItem(t().detailSources, sources) : "") +
+      "</div>" +
+      "<h3>" + esc(t().curve) + '</h3><div class="chart-box">' + sparkline(key, 640, 150) +
+      '<div class="chart-meta"><span>' + esc(curveMeta(key)) + "</span><span>" +
+      esc(p === null ? "—" : "YES " + (p * 100).toFixed(1) + "%") + "</span></div></div>" +
+      '<div class="actions" style="margin-top:16px">' +
+      '<button type="button" class="btn fav' + (fav ? " active" : "") + '" id="modal-fav">' + (fav ? "★ " : "☆ ") + esc(fav ? t().favorited : t().favorite) + "</button>" +
+      (m.delphiUrl ? '<a class="btn open-btn" href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t().openMarket) + "</a>" : "") +
+      "</div>" +
+      "<h3 id=\"evidence-form-title\">" + esc(t().evidenceTitle) + "</h3>" +
+      '<p class="hint">' + esc(t().evidenceHint) + "</p>" +
+      '<form id="evidence-form"><div class="form-grid">' +
+      '<label class="field">' + esc(t().conclusion) + '<select id="ev-conclusion"><option>Yes</option><option>No</option></select></label>' +
+      '<label class="field">' + esc(t().confidence) + '<input id="ev-confidence" type="number" min="0" max="1" step="0.01" value="0.80" /></label>' +
+      '<label class="field full">' + esc(t().summary) + '<textarea id="ev-summary" rows="3" placeholder="' + esc(t().summaryPlaceholder) + '"></textarea></label>' +
+      '<label class="field">' + esc(t().sourceUrl) + '<input id="ev-source-url" type="url" placeholder="https://example.com/source" /></label>' +
+      '<label class="field">' + esc(t().sourceName) + '<input id="ev-source-name" type="text" /></label>' +
+      '</div><div class="form-actions"><button class="submit-btn" type="submit">' + esc(t().generate) + "</button></div></form>" +
+      '<div class="result" id="ev-result"><p class="hint" id="ev-result-text"></p>' +
+      '<textarea id="ev-json" readonly></textarea>' +
+      '<div class="form-actions"><button type="button" class="btn" id="ev-copy">' + esc(t().copyJson) + "</button>" +
+      (m.delphiUrl ? '<a class="btn open-btn" href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t().openMarket) + "</a>" : "") +
+      "</div></div>";
+    $("#modal-close").addEventListener("click", closeModal);
+    $("#modal-fav").addEventListener("click", () => handleCardAction("fav", key));
+    $("#evidence-form").addEventListener("submit", (event) => submitEvidence(event, m));
+    const copyBtn = $("#ev-copy");
+    if (copyBtn) copyBtn.addEventListener("click", async () => {
+      const text = $("#ev-json").value;
+      try { await navigator.clipboard.writeText(text); } catch { $("#ev-json").select(); document.execCommand("copy"); }
+      copyBtn.textContent = t().copied;
+    });
+    if (focusEvidence) $("#evidence-form-title").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function openModal(key, focusEvidence) {
+    modalKey = key;
+    modalFocusEvidence = focusEvidence;
+    $("#overlay").classList.add("show");
+    document.body.style.overflow = "hidden";
+    renderModal(focusEvidence);
+  }
+  function closeModal() {
+    modalKey = null;
+    $("#overlay").classList.remove("show");
+    document.body.style.overflow = "";
+  }
+  $("#overlay").addEventListener("click", (event) => { if (event.target === $("#overlay")) closeModal(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModal(); });
+
+  function submitEvidence(event, m) {
+    event.preventDefault();
+    const summary = $("#ev-summary").value.trim();
+    const sourceUrl = $("#ev-source-url").value.trim();
+    if (!summary) { alert(t().requiredSummary); return; }
+    let parsed;
+    try { parsed = new URL(sourceUrl); } catch { alert(t().invalidUrl); return; }
+    if (!["http:", "https:"].includes(parsed.protocol)) { alert(t().invalidUrl); return; }
+    const confidence = Math.min(1, Math.max(0, Number($("#ev-confidence").value) || 0));
+    const payload = {
+      market_id: m.address || marketKey(m),
+      market_url: m.delphiUrl || "",
+      question: m.question || "",
+      conclusion: $("#ev-conclusion").value,
+      summary,
+      evidence: [{
+        source_url: sourceUrl,
+        source_name: $("#ev-source-name").value.trim(),
+        confidence
+      }],
+      created_at: new Date().toISOString()
+    };
+    const records = loadJSON(SUBMISSIONS_KEY, []);
+    records.push(payload);
+    try { localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(records.slice(-200))); } catch {}
+    $("#ev-json").value = JSON.stringify(payload, null, 2);
+    $("#ev-result-text").textContent = t().savedLocal;
+    $("#ev-result").classList.add("show");
+    $("#ev-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function renderAll() { renderStats(); renderCategoryBar(); renderMarkets(); }
@@ -341,7 +587,9 @@
       try { markets = await fetchMarkets(DATA_URL); lastSource = "direct"; }
       catch (e) { markets = await fetchMarkets(FALLBACK_URL); lastSource = "snapshot"; }
       loadState = "ok"; lastUpdated = new Date();
+      recordHistory();
       renderAll();
+      if (modalKey) renderModal(false);
     } catch (err) {
       loadState = "error"; lastError = err?.message || String(err);
       if (!markets.length) $("#groups").innerHTML = '<div class="empty">' + esc(t().failed) + "</div>";
