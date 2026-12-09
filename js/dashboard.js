@@ -483,16 +483,16 @@ setInterval(() => {
 
 document.addEventListener("click", (event) => { const card = event.target.closest(".card"); if (!card || event.target.closest("button, a")) return; const detailBtn = [...card.querySelectorAll("button")].find((b) => b.dataset.action === "detail" || /详情|Details/.test(b.textContent)); if (detailBtn) detailBtn.click(); });
 
-function scrollToGroups() { const g = document.querySelector("#groups"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function scrollToGroups() { if (!window.__chartReady) return; const g = document.querySelector("#groups"); if (g) g.scrollIntoView({ behavior: "smooth", block: "start" }); }
 function applyCategory(label) { const chip = [...document.querySelectorAll("#category-bar button")].find((b) => b.textContent.trim().startsWith(label)); if (chip) { chip.click(); scrollToGroups(); return true; } return false; }
 function openMarketByTitle(title) { const card = [...document.querySelectorAll(".card")].find((c) => (c.querySelector("h3")?.textContent || "").trim() === title); if (!card) return false; const btn = [...card.querySelectorAll("button")].find((b) => /详情|Details/.test(b.textContent)); if (btn) { btn.click(); return true; } return false; }
-function chartLabelClick(label) {
+function chartLabelClick(label) { window.__chartReady = true;
   if (!label) return;
   if (applyCategory(label)) return;
   if (label === "open") { document.querySelector('[data-filter="open"]')?.click(); scrollToGroups(); return; }
   if (/证据开放|Evidence open/.test(label)) { document.querySelector('[data-filter="evidence"]')?.click(); scrollToGroups(); return; }
   if (label === "YES" || label === "NO") { const s = document.querySelector("#sort"); if (s) { s.value = label === "YES" ? "yes-desc" : "yes-asc"; s.dispatchEvent(new Event("change", { bubbles: true })); } scrollToGroups(); return; }
-  if (openMarketByTitle(label)) return;
+  if (openMarketByTitle(label)) return; scrollToGroups(); }
   scrollToGroups();
 }
 document.addEventListener("click", (event) => {
@@ -510,7 +510,7 @@ document.addEventListener("click", (event) => {
   if (row) { chartLabelClick(row.querySelector("td")?.childNodes[0]?.textContent.trim()); return; }
   const hist = event.target.closest(".hist-col");
   if (hist) { chartLabelClick("YES"); return; }
-  const top = event.target.closest(".top-list li");
-  if (top) { chartLabelClick(top.querySelector(".q")?.textContent.trim()); return; }
+  const topItem = event.target.closest(".top-list li");
+  if (topItem) { chartLabelClick(topItem.querySelector(".q")?.textContent.trim()); return; }
 });
-}); const headActions = document.querySelector(".head-actions"); const searchBox = document.querySelector("#search"); const sortBox = document.querySelector("#sort"); if (headActions && searchBox) headActions.prepend(searchBox); if (headActions && sortBox) headActions.prepend(sortBox);
+const headActions = document.querySelector(".head-actions"); const searchBox = document.querySelector("#search"); const sortBox = document.querySelector("#sort"); if (headActions && searchBox) headActions.prepend(searchBox); if (headActions && sortBox) headActions.prepend(sortBox);
