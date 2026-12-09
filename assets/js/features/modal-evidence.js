@@ -64,7 +64,6 @@ function renderModal(focusEvidence) {
 
 function openModal(key, focusEvidence) {
   modalKey = key;
-  modalFocusEvidence = focusEvidence;
   $("#overlay").classList.add("show");
   document.body.style.overflow = "hidden";
   renderModal(focusEvidence);

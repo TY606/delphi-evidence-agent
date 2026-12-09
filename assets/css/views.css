@@ -1,5 +1,4 @@
 /* View router: chart-only home, detail views via sidebar. */
-/* View router: short chart-only home; detail views via sidebar */
 .view[hidden]{display:none!important}
 .controls{display:block!important;position:static;top:auto}
 .card-top{display:flex}

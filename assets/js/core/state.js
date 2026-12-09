@@ -2,7 +2,7 @@
 let markets = [], activeFilter = "all", activeCategory = "all";
 let countdown = REFRESH_SECONDS, loading = false;
 let loadState = "loading", lastSource = "", lastError = "", lastUpdated = null;
-let modalKey = null, modalFocusEvidence = false;
+let modalKey = null;
 
 const loadJSON = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }

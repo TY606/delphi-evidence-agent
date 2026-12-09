@@ -31,7 +31,7 @@ document.addEventListener("click", (event) => { const card = event.target.closes
 function scrollToGroups() { showView("markets"); }
 function applyCategory(label) { const chip = [...document.querySelectorAll("#category-bar button")].find((b) => b.textContent.trim().startsWith(label)); if (chip) { chip.click(); scrollToGroups(); return true; } return false; }
 function openMarketByTitle(title) { const card = [...document.querySelectorAll(".card")].find((c) => (c.querySelector("h3")?.textContent || "").trim() === title); if (!card) return false; const btn = [...card.querySelectorAll("button")].find((b) => /详情|Details/.test(b.textContent)); if (btn) { btn.click(); return true; } return false; }
-function chartLabelClick(label) { window.__chartReady = true;
+function chartLabelClick(label) {
   if (!label) return;
   if (applyCategory(label)) return;
   if (label === "open") { document.querySelector('[data-filter="open"]')?.click(); scrollToGroups(); return; }

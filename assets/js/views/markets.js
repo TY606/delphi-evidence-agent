@@ -42,7 +42,6 @@ function card(m) {
     '<div class="yes-row"><span class="yes-label">' + esc(t().yesProb) + '</span>' +
     '<span class="yes-value">' + (pct === null ? "—" : pct.toFixed(1) + "%") + "</span></div>" +
     '<div class="bar"><span style="width:' + (pct === null ? 0 : Math.min(100, Math.max(0, pct))) + '%"></span></div>' +
-    '<div class="spark-row">' + sparkline(key, 160, 30) + "<span>" + esc(curveMeta(key)) + "</span></div>" +
     '<div class="meta">' + esc(t().deadline) + " <strong>" + esc(fmtDate(deadlineOf(m))) + "</strong> · " + esc(relative(deadlineOf(m))) +
     "<br>" + esc(t().evidenceDeadline) + " " + esc(fmtDate(m.evidenceCutoffAt)) + " · " +
     (m.evidenceOpen ? t().evidenceOpen : t().evidenceClosed) + "</div>" +
