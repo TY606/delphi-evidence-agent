@@ -131,3 +131,6 @@ label.field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-s
 .modal-table th,.modal-table td{text-align:left;padding:9px 10px;border-bottom:1px solid rgba(42,55,112,.65);vertical-align:top}
 .modal-table th{color:var(--muted);font-weight:600;width:34%}
 .modal-table tr:last-child th,.modal-table tr:last-child td{border-bottom:none}
+
+@media(min-width:1100px){.analytics-grid{grid-template-columns:1.55fr 1fr 1fr}.data-table{min-width:0}}
+
