@@ -45,16 +45,14 @@
   .badge.closing,.badge.pending{color:var(--amber);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12)}
   .badge.closed,.badge.review{color:var(--red);border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.12)}
   .badge.other{color:var(--blue);border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.12)}
-  .meta{color:var(--muted);font-size:13px;line-height:1.85}
-  .meta strong{color:var(--text)}
+  .meta{color:var(--muted);font-size:13px;line-height:1.85}.meta strong{color:var(--text)}
   .yes-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
   .yes-label{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.08em}
   .yes-value{font-size:30px;font-weight:800;color:var(--accent-2)}
   .progress{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
   .progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s ease}
   .progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
-  .pool{border-top:1px dashed var(--border);padding-top:12px}
-  .pool-total{font-size:20px;font-weight:800}
+  .pool{border-top:1px dashed var(--border);padding-top:12px}.pool-total{font-size:20px;font-weight:800}
   .empty{color:var(--muted);padding:28px;text-align:center}
   .panel{padding:8px 20px;overflow-x:auto}
   table{width:100%;border-collapse:collapse;min-width:820px;font-size:14px}
@@ -112,7 +110,7 @@
       </div>
     </div>
     <div class="banner" id="error-banner" role="alert"></div>
-    <div class="grid" id="market-grid"><div class="card empty">正在从 competition.delphi.fyi 加载真实市场…</div></div>
+    <div class="grid" id="market-grid"><div class="card empty">正在加载真实市场…</div></div>
   </section>
 
   <section aria-labelledby="evidence-title">
@@ -139,7 +137,7 @@
     </div>
     <div class="workflow" id="workflow"></div>
     <div class="note">
-      <strong>数据说明：</strong>本页通过 <code>fetch("https://competition.delphi.fyi/markets.json")</code> 读取真实市场数据，字段包括 <code>question</code>、<code>odds.Yes</code>（YES 概率）、<code>closesAt</code>（市场截止时间）、<code>evidenceCutoffAt</code>（证据截止时间）、<code>pots</code> / <code>potsRemaining</code>（奖池）与 <code>evidenceOpen</code>。奖池接口未标注币种与小数位，本页按接口原始数值展示（judgement + settlement），不做币种换算，以免误导。概率与奖池随接口数据变化，页面每 60 秒自动刷新，也可点击「立即刷新」。证据结论仅供参考，不构成投资或交易建议。
+      <strong>数据说明：</strong>本页优先通过 <code>fetch("https://competition.delphi.fyi/markets.json")</code> 直连读取真实市场数据；该接口未返回跨域（CORS）响应头时，浏览器会拦截直连，此时自动回退到同源快照 <code>markets.json</code>（由仓库 GitHub Actions 工作流 <code>update-markets.yml</code> 每 30 分钟从同一接口同步）。字段包括 <code>question</code>、<code>odds.Yes</code>（YES 概率）、<code>closesAt</code>（市场截止时间）、<code>evidenceCutoffAt</code>（证据截止时间）、<code>pots</code> / <code>potsRemaining</code>（奖池）与 <code>evidenceOpen</code>。奖池接口未标注币种与小数位，本页按接口原始数值展示（judgement + settlement），不做币种换算，以免误导。页面每 60 秒自动刷新，也可点击「立即刷新」。证据结论仅供参考，不构成投资或交易建议。
     </div>
   </section>
 
@@ -152,6 +150,7 @@
 <script>
   "use strict";
   const DATA_URL = "https://competition.delphi.fyi/markets.json";
+  const FALLBACK_URL = "markets.json";
   const REFRESH_SECONDS = 60;
   const WORKFLOW = [
     { title: "接收任务", text: "读取真实市场列表，锁定待结算或证据开放的市场。" },
@@ -162,20 +161,15 @@
     { title: "结构化摘要", text: "汇总证据，生成结论、依据与来源链接记录。" },
     { title: "提交与回执", text: "在证据截止前提交证据并保存回执，低置信度转人工复核。" }
   ];
-
   let markets = [];
   let activeFilter = "all";
   let countdown = REFRESH_SECONDS;
   let loading = false;
-
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
-  const toNumber = (v) => {
-    const n = Number(v);
-    return Number.isFinite(n) ? n : 0;
-  };
+  const toNumber = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
   const fmtInt = (v) => Math.round(toNumber(v)).toLocaleString("zh-CN");
   const yesProb = (m) => {
     const raw = m?.odds?.Yes ?? m?.odds?.yes ?? m?.yesProbability ?? m?.probabilityYes;
@@ -195,8 +189,7 @@
     const t = new Date(iso).getTime();
     if (!Number.isFinite(t)) return "";
     const diff = t - Date.now();
-    const abs = Math.abs(diff);
-    const mins = Math.round(abs / 60000);
+    const mins = Math.round(Math.abs(diff) / 60000);
     const text = mins < 60 ? mins + " 分钟" : mins < 1440 ? Math.round(mins / 60) + " 小时" : Math.round(mins / 1440) + " 天";
     return diff >= 0 ? "还剩约 " + text : "已截止约 " + text;
   };
@@ -206,7 +199,6 @@
     if (s.includes("clos")) return { cls: "closed", label: m.status };
     return { cls: "other", label: m?.status || "未知状态" };
   };
-
   function renderStats() {
     const open = markets.filter((m) => String(m.status).toLowerCase() === "open").length;
     const evidenceOpen = markets.filter((m) => m.evidenceOpen).length;
@@ -225,7 +217,6 @@
       '<div class="hint">' + esc(s.hint) + "</div></div>"
     ).join("");
   }
-
   function visibleMarkets() {
     const keyword = $("#market-search").value.trim().toLowerCase();
     const sort = $("#sort-select").value;
@@ -233,17 +224,14 @@
       if (activeFilter === "open" && String(m.status).toLowerCase() !== "open") return false;
       if (activeFilter === "evidence" && !m.evidenceOpen) return false;
       if (!keyword) return true;
-      const hay = [m.question, m.categoryLabel, m.category, m.address].join(" ").toLowerCase();
-      return hay.includes(keyword);
+      return [m.question, m.categoryLabel, m.category, m.address].join(" ").toLowerCase().includes(keyword);
     });
-    const byDeadline = (a, b) => new Date(deadlineOf(a) || 8640000000000000) - new Date(deadlineOf(b) || 8640000000000000);
     if (sort === "yes-desc") list.sort((a, b) => (yesProb(b) ?? -1) - (yesProb(a) ?? -1));
     else if (sort === "yes-asc") list.sort((a, b) => (yesProb(a) ?? 2) - (yesProb(b) ?? 2));
     else if (sort === "pool-desc") list.sort((a, b) => poolTotal(b) - poolTotal(a));
-    else list.sort(byDeadline);
+    else list.sort((a, b) => new Date(deadlineOf(a) || 8640000000000000) - new Date(deadlineOf(b) || 8640000000000000));
     return list;
   }
-
   function renderMarkets() {
     const list = visibleMarkets();
     $("#market-grid").innerHTML = list.length ? list.map((m) => {
@@ -252,8 +240,7 @@
       const st = statusInfo(m);
       const title = esc(m.question || m.title || "（无标题市场）");
       const questionHtml = m.delphiUrl
-        ? '<a href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + title + "</a>"
-        : title;
+        ? '<a href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + title + "</a>" : title;
       return '<article class="card">' +
         '<div class="card-top"><div><div class="market-id">' + esc(m.categoryLabel || m.category || "Delphi Market") +
           (m.address ? " · " + esc(m.address) : "") + "</div><h3>" + questionHtml + "</h3></div>" +
@@ -273,7 +260,6 @@
         "</article>";
     }).join("") : '<div class="card empty">没有符合条件的市场，请调整筛选或搜索关键词。</div>';
   }
-
   function renderEvidence() {
     const list = [...markets].sort((a, b) =>
       new Date(a.evidenceCutoffAt || 8640000000000000) - new Date(b.evidenceCutoffAt || 8640000000000000));
@@ -288,9 +274,19 @@
         '<td class="mono">' + fmtInt(m?.potsRemaining?.judgement) + "</td></tr>";
     }).join("") : '<tr><td colspan="6">暂无市场数据。</td></tr>';
   }
-
   function renderAll() { renderStats(); renderMarkets(); renderEvidence(); }
-
+  async function fetchMarkets(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      const list = Array.isArray(data) ? data : (data.markets || data.data || []);
+      if (!Array.isArray(list) || !list.length) throw new Error("接口返回的市场数据为空");
+      return list;
+    } finally { clearTimeout(timer); }
+  }
   async function loadMarkets() {
     if (loading) return;
     loading = true;
@@ -298,21 +294,18 @@
     btn.disabled = true;
     btn.textContent = "刷新中…";
     try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
-      let response;
+      let source = "接口直连";
       try {
-        response = await fetch(DATA_URL, { cache: "no-store", signal: controller.signal });
-      } finally { clearTimeout(timer); }
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const data = await response.json();
-      const list = Array.isArray(data) ? data : (data.markets || data.data || []);
-      if (!Array.isArray(list)) throw new Error("接口返回格式不是市场数组");
-      markets = list;
+        markets = await fetchMarkets(DATA_URL);
+      } catch (directErr) {
+        // 接口无 CORS 头时浏览器拦截直连，回退到同源快照（Actions 每 30 分钟同步）。
+        markets = await fetchMarkets(FALLBACK_URL);
+        source = "同源快照（接口无 CORS 头，Actions 每 30 分钟同步）";
+      }
       renderAll();
       $("#error-banner").classList.remove("show");
       $("#live-dot").classList.remove("error");
-      $("#data-status").textContent = "真实数据已连接（" + markets.length + " 个市场）";
+      $("#data-status").textContent = "真实数据已连接（" + markets.length + " 个市场 · " + source + "）";
       $("#updated-at").textContent = new Date().toLocaleString("zh-CN", { hour12: false });
     } catch (err) {
       $("#live-dot").classList.add("error");
@@ -333,7 +326,6 @@
       $("#countdown").textContent = countdown;
     }
   }
-
   document.querySelectorAll("[data-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
@@ -345,12 +337,10 @@
   $("#market-search").addEventListener("input", renderMarkets);
   $("#sort-select").addEventListener("change", renderMarkets);
   $("#refresh-btn").addEventListener("click", loadMarkets);
-
   $("#workflow").innerHTML = WORKFLOW.map((step, i) =>
     '<div class="step"><div class="num">' + (i + 1) + "</div><h3>" + esc(step.title) +
     "</h3><p>" + esc(step.text) + "</p></div>"
   ).join("");
-
   loadMarkets();
   setInterval(() => {
     if (document.hidden || loading) return;
