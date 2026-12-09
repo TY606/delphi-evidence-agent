@@ -26,6 +26,7 @@ async function loadMarkets() {
     lastUpdated = result.generatedAt ? new Date(result.generatedAt) : new Date();
     recordHistory();
     renderAll();
+    loadChainActivity();
     if (modalKey) renderModal(false);
   } catch (err) {
     loadState = "error"; lastError = err?.message || String(err);
@@ -34,4 +35,23 @@ async function loadMarkets() {
     loading = false; btn.disabled = false; btn.textContent = t().refresh;
     countdown = REFRESH_SECONDS; renderStatus();
   }
+}
+
+// Open on-chain source (Goldsky subgraph, CORS-enabled): latest gateway buys.
+async function loadChainActivity() {
+  const el = $("#chain-activity");
+  if (!el) return;
+  try {
+    const res = await fetch(SUBGRAPH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "{ gatewayBuys(first: 5, orderBy: timestamp_, orderDirection: desc) { timestamp_ marketProxy outcomeIdx tokensIn } }" })
+    });
+    const data = await res.json();
+    const buys = data?.data?.gatewayBuys || [];
+    if (!buys.length) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div class="panel"><h3>' + (lang === "zh" ? "链上最新交易（开放子图直连）" : "Latest on-chain buys (open subgraph)") + "</h3>" +
+      buys.map((b) => '<div class="hbar-row"><span class="hbar-label">' + esc(String(b.marketProxy).slice(0, 10)) + "…</span><span>" +
+        esc(new Date(Number(b.timestamp_) * 1000).toLocaleString(locale(), { hour12: false })) + "</span><strong>#" + esc(b.outcomeIdx) + "</strong></div>").join("") + "</div>";
+  } catch { el.innerHTML = ""; }
 }
