@@ -4,48 +4,63 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Delphi Evidence Mining Agent</title>
-<meta name="description" content="Delphi prediction market evidence dashboard: live markets, YES probability, deadlines and prize pools." />
+<meta name="description" content="Delphi prediction market evidence dashboard: live markets, YES probability, deadlines, prize pools, analytics charts and evidence submission." />
 <link rel="stylesheet" href="css/dashboard.css" />
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Delphi Evidence Mining Agent</h1>
-    <div class="head-actions">
-      <div class="lang-switch" role="group" aria-label="Language / 语言">
-        <button class="lang-btn" id="lang-zh" type="button">中文</button>
-        <button class="lang-btn" id="lang-en" type="button">EN</button>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">◉</span><div><strong>Delphi</strong><span>Evidence Agent</span></div></div>
+    <nav class="side-nav">
+      <a class="active" href="#top">▦ 数据总览</a>
+      <a href="#analytics">◔ 统计分析</a>
+      <a href="#groups">☰ 市场列表</a>
+      <a href="#groups">★ 收藏关注</a>
+    </nav>
+    <div class="side-title">市场分类</div>
+    <div id="side-cats" class="side-cats"></div>
+    <div class="side-foot">真实数据<br />competition.delphi.fyi</div>
+  </aside>
+  <div class="main-col" id="top">
+    <header class="topbar">
+      <div><h1>Delphi Evidence Mining Agent</h1><p class="topbar-sub">预测市场证据挖掘 · 数据面板</p></div>
+      <div class="head-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <button class="lang-btn" id="lang-zh" type="button">中文</button>
+          <button class="lang-btn" id="lang-en" type="button">EN</button>
+        </div>
+        <button class="refresh-btn" id="refresh-btn" type="button"></button>
       </div>
-      <button class="refresh-btn" id="refresh-btn" type="button"></button>
+    </header>
+    <div class="wrap">
+      <p class="status-line"><span class="dot" id="dot"></span><span id="status"></span></p>
+      <div class="stats" id="stats"></div>
+      <section id="analytics"></section>
+      <div class="controls">
+        <div class="toolbar">
+          <input type="search" id="search" />
+          <select id="sort">
+            <option value="deadline"></option>
+            <option value="yes-desc"></option>
+            <option value="yes-asc"></option>
+            <option value="pool-desc"></option>
+          </select>
+          <button class="chip active" data-filter="all" type="button"></button>
+          <button class="chip" data-filter="open" type="button"></button>
+          <button class="chip" data-filter="evidence" type="button"></button>
+          <button class="chip" data-filter="favorites" type="button"></button>
+        </div>
+        <div class="category-bar" id="category-bar"></div>
+      </div>
+      <div class="banner" id="banner" role="alert"></div>
+      <main id="groups"></main>
+      <footer id="footer"></footer>
     </div>
-  </header>
-  <p class="status-line"><span class="dot" id="dot"></span><span id="status"></span></p>
-  <div class="stats" id="stats"></div>  <section id="analytics"></section>
-  <div class="controls">
-    <div class="toolbar">
-      <input type="search" id="search" />
-      <select id="sort">
-        <option value="deadline"></option>
-        <option value="yes-desc"></option>
-        <option value="yes-asc"></option>
-        <option value="pool-desc"></option>
-      </select>
-      <button class="chip active" data-filter="all" type="button"></button>
-      <button class="chip" data-filter="open" type="button"></button>
-      <button class="chip" data-filter="evidence" type="button"></button>
-      <button class="chip" data-filter="favorites" type="button"></button>
-    </div>
-    <div class="category-bar" id="category-bar"></div>
   </div>
-  <div class="banner" id="banner" role="alert"></div>
-  <main id="groups"></main>
-  <footer id="footer"></footer>
 </div>
-
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
   <div class="modal" id="modal"></div>
 </div>
-
 <script src="js/dashboard.js"></script>
 </body>
 </html>
