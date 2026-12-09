@@ -110,7 +110,7 @@ function chatAnalyze(preset) {
       const conf = Math.abs(avg - 0.5) * 2;
       const ev = hits.filter((x) => x.m.evidenceOpen).length;
       html = '<strong>预测 ' + (avg >= 0.5 ? "YES" : "NO") + '</strong> · 综合概率 ' + pctText(avg) + ' · 置信度 ' + (conf * 100).toFixed(0) + '%<br>检索 ' + hits.length + ' 个市场（奖池加权），其中证据开放 ' + ev + ' 个。' +
-        hits.map((x) => '<div class="chat-hit">' + esc(x.m.question || "") + '<span>YES ' + pctText(yesProb(x.m)) + ' · ' + (x.m.evidenceOpen ? "证据开放" : "证据关闭") + '</span></div>').join("");
+        hits.map((x) => '<div class="chat-hit"><button type="button" class="chat-hit-btn" data-chat-key="' + esc(marketKey(x.m)) + '">' + esc(x.m.question || "") + '</button><span>YES ' + pctText(yesProb(x.m)) + ' · ' + (x.m.evidenceOpen ? "证据开放" : "证据关闭") + ' · 点击查看证据链</span>' + (x.m.delphiUrl ? '<a href="' + esc(x.m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">打开 Delphi 市场 ↗</a>' : "") + '</div>').join("");
     }
     const typing = log.querySelector(".typing"); if (typing) typing.outerHTML = '<div class="msg bot">结果已悬浮显示在主界面。</div>';
     const floatEl = $("#chat-float");
@@ -123,3 +123,8 @@ $("#chat-send")?.addEventListener("click", () => chatAnalyze());
 $("#chat-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") chatAnalyze(); });
 document.querySelectorAll("[data-chat-q]").forEach((b) => b.addEventListener("click", () => chatAnalyze(b.dataset.chatQ)));
 $("#chat-clear")?.addEventListener("click", () => { $("#chat-log").innerHTML = '<div class="msg bot">已清空，输入新问题开始分析。</div>'; });
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-chat-key]");
+  if (btn) openModal(btn.dataset.chatKey, true);
+});

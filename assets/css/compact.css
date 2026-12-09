@@ -45,3 +45,6 @@
 .chat-float-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .chat-float-head button{background:transparent;border:0;color:inherit;font-size:20px;cursor:pointer}
 .chat-float-body{font-size:14px;line-height:1.6}
+
+.chat-hit-btn{background:transparent;border:0;color:#7ef0d4;text-align:left;padding:0;cursor:pointer;font:inherit}
+.chat-hit a{color:#9ecbff;font-size:12px}
