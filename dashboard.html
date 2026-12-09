@@ -65,7 +65,7 @@
   .progress{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
   .progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s ease}
   .progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
-  .pool{border-top:1px dashed var(--border);padding-top:12px}.pool-total{font-size:20px;font-weight:800}
+  .pool{border-top:1px dashed var(--border);padding-top:12px}.pool-total{font-size:20px;font-weight:800}   .card-actions{margin-top:auto;padding-top:4px}   .open-market-btn{display:inline-block;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700}   .open-market-btn:hover{background:var(--accent-2);border-color:var(--accent-2);color:#08101f;text-decoration:none}
   .empty{color:var(--muted);padding:28px;text-align:center}
   .panel{padding:8px 20px;overflow-x:auto}
   table{width:100%;border-collapse:collapse;min-width:900px;font-size:14px}
@@ -195,7 +195,7 @@
       open: "进行中", unknownStatus: "未知状态", untitled: "（无标题市场）",
       yesProb: "YES 概率", deadline: "截止时间：", evidenceDeadline: "证据截止：", evidenceState: "证据状态：",
       evidenceOpen: "开放", evidenceClosed: "未开放",
-      pool: "奖池（原始单位）", remaining: "剩余合计",
+      pool: "奖池（原始单位）", remaining: "剩余合计", openMarket: "Open market ↗",
       remainingIn: (s) => "还剩约 " + s, overdue: (s) => "已截止约 " + s,
       minutes: " 分钟", hours: " 小时", days: " 天",
       evidenceTitle: "证据状态",
@@ -240,7 +240,7 @@
       open: "Open", unknownStatus: "Unknown", untitled: "(Untitled market)",
       yesProb: "YES probability", deadline: "Deadline: ", evidenceDeadline: "Evidence deadline: ", evidenceState: "Evidence: ",
       evidenceOpen: "open", evidenceClosed: "closed",
-      pool: "Prize pool (raw units)", remaining: "Remaining",
+      pool: "Prize pool (raw units)", remaining: "Remaining", openMarket: "Open market ↗",
       remainingIn: (s) => "in about " + s, overdue: (s) => "ended about " + s + " ago",
       minutes: " min", hours: " h", days: " d",
       evidenceTitle: "Evidence status",
@@ -461,7 +461,7 @@
         '<div class="meta">judgement ' + fmtInt(m?.pots?.judgement) + " · settlement " + fmtInt(m?.pots?.settlement) +
         "<br />" + esc(t().remaining) + " " + fmtInt(poolRemaining(m)) + "（judgement " + fmtInt(m?.potsRemaining?.judgement) +
         " · settlement " + fmtInt(m?.potsRemaining?.settlement) + "）</div></div>" +
-      "</article>";
+      (m.delphiUrl ? '<div class="card-actions"><a class="open-market-btn" href="' + esc(m.delphiUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(t().openMarket) + '</a></div>' : '') + "</article>";
   }
 
   function renderMarkets() {
