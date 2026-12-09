@@ -154,3 +154,10 @@ label.field{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-s
 .card{transition:transform .18s ease,border-color .18s ease}
 .card:hover{transform:translateY(-2px);border-color:rgba(109,124,255,.65)}
 .hist-bar{box-shadow:0 4px 14px rgba(56,225,198,.25)}
+
+.donut-svg{width:112px;height:112px}
+.donut-legend{font-size:11.5px}
+.donut-legend .dl-label{white-space:normal;line-height:1.35}
+
+
+
