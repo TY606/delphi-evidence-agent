@@ -89,3 +89,27 @@ if (location.hash === "#analytics") showView("analytics");
 else if (location.hash === "#markets" || location.hash === "#groups") showView("markets");
 else if (location.hash === "#favorites") { activeFilter = "favorites"; showView("markets"); }
 else showView("overview");
+
+// Prediction chat: keyword retrieval over live markets + weighted analysis.
+function chatAnalyze() {
+  const input = $("#chat-input"), log = $("#chat-log");
+  const q = (input.value || "").trim(); if (!q) return;
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = markets.map((m) => {
+    const text = ((m.question || "") + " " + (m.category || "")).toLowerCase();
+    const score = terms.reduce((s, t) => s + (text.includes(t) ? 1 : 0), 0);
+    return { m, score };
+  }).filter((x) => x.score > 0 && yesProb(x.m) !== null).sort((a, b) => b.score - a.score || poolTotal(b.m) - poolTotal(a.m)).slice(0, 5);
+  let html = '<p><strong>你：</strong>' + esc(q) + '</p>';
+  if (!hits.length) html += '<p><strong>分析：</strong>数据源中未检索到相关市场，换个关键词试试。</p>';
+  else {
+    const w = hits.reduce((s, x) => s + poolTotal(x.m) + 1, 0);
+    const avg = hits.reduce((s, x) => s + yesProb(x.m) * (poolTotal(x.m) + 1), 0) / w;
+    const conf = Math.abs(avg - 0.5) * 2;
+    html += '<p><strong>预测：</strong>' + (avg >= 0.5 ? "YES" : "NO") + ' 倾向，综合 YES 概率 ' + pctText(avg) + '，置信度 ' + (conf * 100).toFixed(0) + '%（检索到 ' + hits.length + ' 个相关市场，按奖池加权）。</p>' +
+      hits.map((x) => '<p>· ' + esc(x.m.question || "") + ' — YES ' + pctText(yesProb(x.m)) + '，' + (x.m.evidenceOpen ? "证据开放" : "证据关闭") + '</p>').join("");
+  }
+  log.innerHTML += html; log.scrollTop = log.scrollHeight; input.value = "";
+}
+$("#chat-send")?.addEventListener("click", chatAnalyze);
+$("#chat-input")?.addEventListener("keydown", (e) => { if (e.key === "Enter") chatAnalyze(); });
