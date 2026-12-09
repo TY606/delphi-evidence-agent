@@ -42,7 +42,7 @@ const I18N = {
     generate: "生成证据包", copyJson: "复制 JSON", copied: "已复制",
     savedLocal: "证据包已生成并保存在本地提交记录中。",
     invalidUrl: "请输入有效的来源链接（http/https）。", requiredSummary: "请填写证据摘要。",
-    footer: '数据：<a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a>（无 CORS 头时使用 Actions 每 30 分钟同步的同源快照）· 奖池为接口原始单位 · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
+    analytics: "统计分析", analyticsSub: "基于当前全部真实市场，随刷新更新", catStats: "分类统计", probDist: "YES 概率分布", poolAnalysis: "奖池分析", colCategory: "分类", colMarkets: "市场", colOpen: "进行中", colEvidence: "证据开放", colAvgYes: "平均 YES", colPool: "奖池", medianPool: "单市场奖池中位数", avgPool: "单市场奖池平均", topPools: "奖池最高的市场", statusDist: "状态分布", curveStats: (a, b, c) => "本地记录最低 " + a + " · 最高 " + b + " · 平均 " + c,     footer: '数据：<a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a>（无 CORS 头时使用 Actions 每 30 分钟同步的同源快照）· 奖池为接口原始单位 · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
   },
   en: {
     refresh: "Refresh now", refreshing: "Refreshing…", loading: "Loading live data…",
@@ -78,7 +78,7 @@ const I18N = {
     generate: "Generate package", copyJson: "Copy JSON", copied: "Copied",
     savedLocal: "Evidence package generated and saved to local submission records.",
     invalidUrl: "Enter a valid source URL (http/https).", requiredSummary: "Enter an evidence summary.",
-    footer: 'Data: <a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a> (same-origin snapshot synced by Actions every 30 min when CORS blocks direct fetch) · Pools in raw API units · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
+    analytics: "Analytics", analyticsSub: "Based on all live markets, updated on refresh", catStats: "Category statistics", probDist: "YES probability distribution", poolAnalysis: "Prize pool analysis", colCategory: "Category", colMarkets: "Markets", colOpen: "Open", colEvidence: "Evidence open", colAvgYes: "Avg YES", colPool: "Pool", medianPool: "Median pool per market", avgPool: "Average pool per market", topPools: "Largest pools", statusDist: "Status distribution", curveStats: (a, b, c) => "Local low " + a + " · high " + b + " · avg " + c, footer: 'Data: <a href="https://competition.delphi.fyi/markets.json" target="_blank" rel="noopener noreferrer">competition.delphi.fyi/markets.json</a> (same-origin snapshot synced by Actions every 30 min when CORS blocks direct fetch) · Pools in raw API units · <a href="https://github.com/TY606/delphi-evidence-agent">TY606/delphi-evidence-agent</a> · MIT'
   }
 };
 
@@ -310,7 +310,7 @@ function handleCardAction(action, key) {
 }
 
 function detailItem(label, value) {
-  return '<div class="detail"><div class="k">' + esc(label) + '</div><div class="v">' + esc(value ?? "—") + "</div></div>";
+  return '<tr><th>' + esc(label) + '</th><td>' + esc(value ?? "—") + "</td></tr>";
 }
 
 function renderModal(focusEvidence) {
@@ -323,7 +323,7 @@ function renderModal(focusEvidence) {
     '<div class="modal-head"><div><div class="cat-label">' + esc(categoryName(categoryOf(m))) + "</div>" +
     "<h2>" + esc(m.question || t().untitled) + '</h2></div>' +
     '<button type="button" class="close-btn" id="modal-close" aria-label="' + esc(t().close) + '">×</button></div>' +
-    '<div class="detail-grid">' +
+    '<table class="modal-table"><tbody>' +
     detailItem(t().detailCategory, categoryName(categoryOf(m))) +
     detailItem(t().detailStatus, statusInfo(m).label) +
     detailItem(t().detailYesNo, p === null ? "—" : (p * 100).toFixed(1) + "% / " + ((1 - p) * 100).toFixed(1) + "%") +
@@ -339,8 +339,8 @@ function renderModal(focusEvidence) {
     (criteria ? detailItem(t().detailCriteria, criteria) : "") +
     (sources ? detailItem(t().detailSources, sources) : "") +
     "</div>" +
-    "<h3>" + esc(t().curve) + '</h3><div class="chart-box">' + sparkline(key, 640, 150) +
-    '<div class="chart-meta"><span>' + esc(curveMeta(key)) + "</span><span>" +
+    "</tbody></table>" + "<h3>" + esc(t().poolAnalysis) + "</h3>" + poolSplitHtml(num(m?.pots?.judgement), num(m?.pots?.settlement)) + "<h3>" + esc(t().curve) + '</h3><div class="chart-box">' + sparkline(key, 640, 150) +
+    '<div class="chart-meta"><span>' + esc(curveMeta(key)) + (curveStatsText(key) ? " · " + esc(curveStatsText(key)) : "") + "</span><span>" +
     esc(p === null ? "—" : "YES " + (p * 100).toFixed(1) + "%") + "</span></div></div>" +
     '<div class="actions" style="margin-top:16px">' +
     '<button type="button" class="btn fav' + (fav ? " active" : "") + '" id="modal-fav">' + (fav ? "★ " : "☆ ") + esc(fav ? t().favorited : t().favorite) + "</button>" +
@@ -418,7 +418,7 @@ function submitEvidence(event, m) {
   $("#ev-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function renderAll() { renderStats(); renderCategoryBar(); renderMarkets(); }
+function pctText(v) { return v === null || v === undefined ? "—" : (v * 100).toFixed(1) + "%"; } function poolSplitHtml(j, s) { const total = j + s; const jp = total ? j / total * 100 : 0; return '<div class="split-bar"><span class="judgement" style="width:' + jp + '%"></span><span class="settlement" style="width:' + (100 - jp) + '%"></span></div><div class="legend"><span><i style="background:var(--accent)"></i>judgement ' + fmtInt(j) + ' (' + jp.toFixed(1) + '%)</span><span><i style="background:var(--teal)"></i>settlement ' + fmtInt(s) + ' (' + (100 - jp).toFixed(1) + '%)</span></div>'; } function curveStatsText(key) { const pts = Array.isArray(history[key]) ? history[key].map((p) => p[1]) : []; if (!pts.length) return ""; const avg = pts.reduce((a, b) => a + b, 0) / pts.length; return t().curveStats(pctText(Math.min(...pts)), pctText(Math.max(...pts)), pctText(avg)); } function renderAnalytics() { const el = $("#analytics"); if (!el) return; if (!markets.length) { el.innerHTML = ""; return; } const totalPool = markets.reduce((s, m) => s + poolTotal(m), 0); const cats = new Map(); for (const m of markets) { const key = categoryOf(m); if (!cats.has(key)) cats.set(key, { n: 0, open: 0, ev: 0, probs: [], pool: 0 }); const c = cats.get(key); c.n += 1; if (String(m.status).toLowerCase() === "open") c.open += 1; if (m.evidenceOpen) c.ev += 1; const p = yesProb(m); if (p !== null) c.probs.push(p); c.pool += poolTotal(m); } const catRows = [...cats.entries()].sort((a, b) => b[1].n - a[1].n).map(([key, c]) => { const avg = c.probs.length ? c.probs.reduce((a, b) => a + b, 0) / c.probs.length : null; const share = totalPool ? c.pool / totalPool * 100 : 0; return '<tr><td>' + esc(categoryName(key)) + '<div class="share-bar"><span style="width:' + share.toFixed(1) + '%"></span></div></td><td>' + c.n + '</td><td>' + c.open + '</td><td>' + c.ev + '</td><td>' + pctText(avg) + '</td><td>' + fmtInt(c.pool) + ' (' + share.toFixed(1) + '%)</td></tr>'; }).join(""); const buckets = Array(10).fill(0); for (const m of markets) { const p = yesProb(m); if (p !== null) buckets[Math.min(9, Math.floor(p * 10))] += 1; } const maxBucket = Math.max(1, ...buckets); const hist = buckets.map((n, i) => '<div class="hist-col"><span class="hist-n">' + n + '</span><div class="hist-bar" style="height:' + Math.max(3, n / maxBucket * 105) + 'px"></div><span class="hist-x">' + (i * 10) + '–' + ((i + 1) * 10) + '</span></div>').join(""); const pools = markets.map(poolTotal).sort((a, b) => a - b); const median = pools.length ? pools[Math.floor(pools.length / 2)] : 0; const avgPool = markets.length ? totalPool / markets.length : 0; const judgement = markets.reduce((s, m) => s + num(m?.pots?.judgement), 0); const settlement = markets.reduce((s, m) => s + num(m?.pots?.settlement), 0); const left = markets.reduce((s, m) => s + poolLeft(m), 0); const top = [...markets].sort((a, b) => poolTotal(b) - poolTotal(a)).slice(0, 5).map((m) => '<li><span class="q">' + esc(m.question || t().untitled) + '</span><span class="v">' + fmtInt(poolTotal(m)) + '</span></li>').join(""); const statuses = new Map(); for (const m of markets) { const label = m.status || t().unknown; statuses.set(label, (statuses.get(label) || 0) + 1); } const statusPills = [...statuses.entries()].sort((a, b) => b[1] - a[1]).map(([label, n]) => '<span class="status-pill">' + esc(label) + ' <strong>' + n + '</strong></span>').join(""); el.innerHTML = '<div class="analytics-head"><h2>' + esc(t().analytics) + '</h2><span>' + esc(t().analyticsSub) + '</span></div><div class="analytics-grid">' + '<div class="panel"><h3>' + esc(t().catStats) + '</h3><table class="data-table"><thead><tr><th>' + esc(t().colCategory) + '</th><th>' + esc(t().colMarkets) + '</th><th>' + esc(t().colOpen) + '</th><th>' + esc(t().colEvidence) + '</th><th>' + esc(t().colAvgYes) + '</th><th>' + esc(t().colPool) + '</th></tr></thead><tbody>' + catRows + '</tbody></table></div>' + '<div class="panel"><h3>' + esc(t().probDist) + '</h3><div class="hist">' + hist + '</div><h3 style="margin-top:16px">' + esc(t().statusDist) + '</h3><div class="status-row">' + statusPills + '</div></div>' + '<div class="panel"><h3>' + esc(t().poolAnalysis) + '</h3>' + poolSplitHtml(judgement, settlement) + '<div class="status-row"><span class="status-pill">' + esc(t().remaining) + ' <strong>' + fmtInt(left) + '</strong></span><span class="status-pill">' + esc(t().medianPool) + ' <strong>' + fmtInt(median) + '</strong></span><span class="status-pill">' + esc(t().avgPool) + ' <strong>' + fmtInt(avgPool) + '</strong></span></div><h3 style="margin-top:16px">' + esc(t().topPools) + '</h3><ul class="top-list">' + top + '</ul></div>' + '</div>'; } function renderAll() { renderStats(); renderAnalytics(); renderCategoryBar(); renderMarkets(); }
 
 async function fetchMarkets(url) {
   const controller = new AbortController();
