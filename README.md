@@ -228,3 +228,40 @@ export DELPHI_AGENT_BASE_URL="https://api.example.com"
 ## 免责声明
 
 本项目提供的是证据检索与整理工具，证据结论仅供参考，不构成投资或交易建议。预测市场参与存在风险，请自行核实证据并遵守所在地区的法律法规与平台规则。
+
+## Dashboard
+
+仓库根目录的 [`dashboard.html`](dashboard.html) 是本项目的深色仪表盘页面，标题为 **Delphi Evidence Mining Agent**。它是一个零依赖的静态页面（原生 HTML / CSS / JavaScript，无需构建、无需安装任何包），用于集中查看市场、证据与工作流程状态。
+
+### 打开方式
+
+克隆仓库后直接用浏览器打开该文件即可：
+
+```bash
+git clone https://github.com/TY606/delphi-evidence-agent.git
+cd delphi-evidence-agent
+# 用浏览器打开 dashboard.html，例如：
+open dashboard.html        # macOS
+# xdg-open dashboard.html  # Linux
+# start dashboard.html     # Windows
+```
+
+也可以用任意静态文件服务器托管，例如 `python -m http.server 8000` 后访问 `http://localhost:8000/dashboard.html`。如需在线访问，可在仓库 Settings → Pages 中启用 GitHub Pages 后通过生成的地址打开（本仓库默认未开启 Pages）。
+
+### 页面结构
+
+- **顶部标题区**：项目标题、简介、Agent 状态与最后更新时间；
+- **统计概览**：监测市场数、已接受证据数、核验中 / 人工复核数与平均置信度，由页面脚本根据数据自动计算；
+- **市场卡片**：每个市场的 ID、问题、状态徽章（进行中 / 即将截止 / 结算中）、结算标准、截止时间、结果选项占比与证据收集进度条；支持按状态筛选和按问题 / ID 关键词搜索；
+- **证据状态**：表格列出每条证据所属市场、结论、摘要、来源链接、置信度、状态（已接受 / 核验中 / 人工复核）与提交回执 ID；
+- **工作流程**：接收任务 → 解析问题 → 检索证据 → 评估相关性 → 可信度核验 → 结构化摘要 → 提交与回执，共七个步骤的卡片说明。
+
+### 数据说明与接入真实数据
+
+页面中内置的市场与证据为**示例数据**（位于 `dashboard.html` 脚本的 `MARKETS`、`EVIDENCE`、`WORKFLOW` 数组中），字段结构与上文 API 约定及 `main.py` 客户端保持一致，用于展示界面与字段。接入真实数据时：
+
+1. 用 `main.py` 读取数据，例如 `python main.py markets --status open` 读取市场、`python main.py evidence <market_id>` 读取已提交证据、`python main.py result <receipt_id>` 查询提交结果（API 地址与密钥通过环境变量 `DELPHI_API_BASE_URL`、`DELPHI_API_KEY` 配置）；
+2. 将接口返回的 JSON 按相同字段映射到 `MARKETS` / `EVIDENCE` 数组，或改为在页面脚本中用 `fetch` 请求你的 API 后再渲染；
+3. 状态值请使用页面已定义的徽章样式：市场为 `open` / `closing` / `resolving`，证据为 `accepted` / `pending` / `review`。
+
+注意：不要把真实 API 密钥写进 `dashboard.html` 并提交到公开仓库；如需在浏览器端请求接口，请通过后端代理转发并在服务端保管密钥。
